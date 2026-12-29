@@ -512,6 +512,10 @@ class Cycle46 {
             }
         };
         const onDialog = d => state.dialogs.push(d.message());
+        const traffic = new Map();
+        const onEnd = req => { const t = req.timing(); if (state.signed && t.startTime > 0) traffic.set(req.url().split("?")[0], Date.now() - t.startTime); };
+        page.on("requestfinished", onEnd);
+        page.on("requestfailed", onEnd);
         page.on("response", onResponse);
         page.on("request", onRequest);
         page.on("dialog", onDialog);
@@ -551,6 +555,7 @@ class Cycle46 {
 
             for (let i = 0; i < 1800 && !state.signed && !state.failure; i++) await wait(100);
             lap("الـ PIN");
+            if (state.signed) this.log("46 · التوقيع: الـ PIN اتقبل ✓ · بستنى نافذة تحفظ التوقيع");
             if (state.failure)
                 return { ok: false, message: state.failure };
             if (!state.signed)
@@ -564,10 +569,15 @@ class Cycle46 {
             await this.stable();
             const errors = await this.follow("التوقيع");
             lap("رفع التوقيع");
+            const slow = [...traffic.values()].sort((a, b) => b - a)[0] || 0;
+            if (slow > 5000)
+                this.log("46 · أبطأ طلب وقت رفع التوقيع " + (slow / 1000).toFixed(1) + "ث: " + [...traffic].find(x => x[1] === slow)[0].slice(0, 160));
             if (errors)
                 return { ok: false, message: errors };
             return { ok: true, laps: laps.join(" · ") };
         } finally {
+            page.off("requestfinished", onEnd);
+            page.off("requestfailed", onEnd);
             page.off("response", onResponse);
             page.off("request", onRequest);
             page.off("dialog", onDialog);
@@ -649,6 +659,25 @@ class Cycle46 {
         return name;
     }
 
+    // The field sits under a different control number on sandbox and local, so it is found by its label.
+    async declarant(info) {
+        const field = await this.raw(() => {
+            const label = [...document.querySelectorAll("span[id^='_mw_wf_lf_ph_ctl00_ctl01_ctl02_ctl00_'][id$='_lb']")].find(e => e.textContent.trim() === "مقدم البيان");
+            const input = label && document.getElementById(label.id.replace(/_lb$/, "_cn_ctl00_cn_tx"));
+            return input ? { id: input.id, value: input.value.trim() } : null;
+        });
+        if (!field)
+            throw new Error("مش لاقي خانة مقدم البيان في الشاشة");
+        if (field.value)
+            return field.value;
+        const tax = String((info.importer || {}).tax || "").replace(/\D/g, "");
+        const name = tax && await this.codeEnter(field.id, tax);
+        if (!name)
+            throw new Error("الرقم الضريبي " + tax + " ماتعرفش في خانة مقدم البيان");
+        this.log("46 · مقدم البيان كان فاضي · حطيت صاحب الشأن: " + tax + " " + name);
+        return tax;
+    }
+
     async declaredValue() {
         const data = await this.raw(({ grid, local }) => {
             const number = text => Number(String(text || "").replace(/,/g, "").trim()) || 0;
@@ -670,6 +699,8 @@ class Cycle46 {
             await this.carSubtype();
         const labels = await this.determinants(settings);
         const place = await this.location(settings);
+        if (info && (info.env === "local" || this.needDeclarant))
+            await this.declarant(info);
         const value = await this.declaredValue();
         const errors = await this.saveHeader(value.declared);
         return { labels, place, value, errors };
@@ -682,6 +713,8 @@ class Cycle46 {
 
     async items(info, settings) {
         const tariff = String(info.items[0].tariff);
+        if (info.env === "local" && !(await this.taskId(STEP_ITEMS)))
+            throw new Error("أصناف الفاتورة مش موجودة في الطلب. ارفع المستندات تاني من صفحة «رفع المستندات» وبعدها كمّل الـ 46");
         await this.task(STEP_ITEMS);
         const win = await this.raw(() => {
             const hit = [...document.querySelectorAll("span[id$='_wf_lf_ph_ctl00_ctl02_ctl00_ctl00_ctl03_lb']")].filter(e => e.textContent.trim() === "استرجع" && e.getClientRects().length).pop();
@@ -1178,6 +1211,7 @@ class Cycle46 {
             [/محددات الاقرار|محددات الإقرار/, "header", "المحددات"],
             [/القيمة المقر عنها/, "header", "القيمة المقر عنها"],
             [/موقع تسليم/, "header", "موقع التسليم"],
+            [/مقدم البيان/, "header", "مقدم البيان"],
             [/نوع الصنف|التصنيف العالمي|GPC/, "items", "نوع الصنف والـ GPC"],
             [/رقم المستند|بيانات المرفق/, "attachments", "بيانات المرفقات"],
             [/كارتة السيارة|كارتة سيارة/, "car", STEP_CAR],
@@ -1194,6 +1228,7 @@ class Cycle46 {
             await this.attachmentData(acid, info);
         }
         if (keys.includes("header")) {
+            if (fixes.some(x => x.title === "مقدم البيان")) this.needDeclarant = true;
             await this.toMain(info.documentId);
             const result = await this.header(settings, info);
             if (result.errors) return result.errors;
@@ -1310,6 +1345,7 @@ class Cycle46 {
 
     async run(acid, settings) {
         this.cancelled = false;
+        this.needDeclarant = false;
         const dir = path.join(docsRoot, acid);
         const info = JSON.parse(fs.readFileSync(path.join(dir, "data.json"), "utf8"));
         if (!info.documentId)

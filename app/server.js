@@ -7,6 +7,8 @@ const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
 const { AcidSession, profileDir, BATCH_WORKERS } = require("./acid-core");
+const { LocalSession } = require("./local-session");
+const { LocalDocuments } = require("./local-documents");
 const { docsRoot } = require("./docs-generator");
 const { shippingProblem } = require("./ship-date");
 const { UcrRunner, UCR_WORKERS } = require("./ucr-replay");
@@ -22,11 +24,14 @@ const regimes = JSON.parse(fs.readFileSync(path.join(__dirname, "regimes.json"),
 const dataFile = path.join(path.dirname(profileDir), "data.json");
 const clients = new Set();
 
+let env = "sandbox";
+const envKey = name => env === "local" ? name + "Local" : name;
+function envPassword() { return env === "local" ? String(config.localPassword || "1") : config.sandboxPassword; }
 function readAll() { try { return JSON.parse(fs.readFileSync(dataFile, "utf8")); } catch { return {}; } }
 function userData() {
     const all = readAll();
     const key = String(session.user || "").toUpperCase();
-    const mine = (all.users || {})[key] || {};
+    const mine = (all[envKey("users")] || {})[key] || {};
     return {
         orgId: mine.orgId || null,
         exporterId: mine.exporterId || null,
@@ -83,8 +88,8 @@ function loadCargoxAccount(id) {
 }
 function saveUserData(d) {
     const all = readAll();
-    all.users = all.users || {};
-    all.users[String(session.user || "").toUpperCase()] = d;
+    all[envKey("users")] = all[envKey("users")] || {};
+    all[envKey("users")][String(session.user || "").toUpperCase()] = d;
     fs.mkdirSync(path.dirname(dataFile), { recursive: true });
     fs.writeFileSync(dataFile, JSON.stringify(all, null, 1));
 }
@@ -103,9 +108,9 @@ function acidCounts() {
 }
 function savedUsers() {
     const all = readAll();
-    const list = Array.isArray(all.knownUsers) ? all.knownUsers.slice() : [];
-    const forgotten = all.forgottenUsers || [];
-    for (const user of Object.keys(all.users || {})) {
+    const list = Array.isArray(all[envKey("knownUsers")]) ? all[envKey("knownUsers")].slice() : [];
+    const forgotten = all[envKey("forgottenUsers")] || [];
+    for (const user of Object.keys(all[envKey("users")] || {})) {
         if (user && !forgotten.includes(user) && !list.some(u => u.user === user)) list.push({ user, name: "", company: "", at: 0 });
     }
     return list;
@@ -119,21 +124,21 @@ function rememberUser(user, name, company) {
     if (!key) return;
     const list = savedUsers().filter(u => u.user !== key);
     list.unshift({ user: key, name: String(name || ""), company: String(company || ""), at: Date.now() });
-    saveGlobal({ knownUsers: list, forgottenUsers: (readAll().forgottenUsers || []).filter(u => u !== key) });
+    saveGlobal({ [envKey("knownUsers")]: list, [envKey("forgottenUsers")]: (readAll()[envKey("forgottenUsers")] || []).filter(u => u !== key) });
     emit("users", knownUsers());
 }
 function forgetUser(user) {
     const key = String(user || "").trim().toUpperCase();
     const all = readAll();
-    saveGlobal({ knownUsers: savedUsers().filter(u => u.user !== key), forgottenUsers: [...new Set([...(all.forgottenUsers || []), key])] });
+    saveGlobal({ [envKey("knownUsers")]: savedUsers().filter(u => u.user !== key), [envKey("forgottenUsers")]: [...new Set([...(all[envKey("forgottenUsers")] || []), key])] });
     return knownUsers();
 }
 function exporterKey(e) { return e.network_id || e.name; }
-function addedExporters() { return Array.isArray(readAll().addedExporters) ? readAll().addedExporters : []; }
+function addedExporters() { return Array.isArray(readAll()[envKey("addedExporters")]) ? readAll()[envKey("addedExporters")] : []; }
 function addExporters(list) {
     const fresh = list.map(e => ({ name: e.name, network_id: e.network_id, country: e.country || "", country_code: e.country_code || "", reg_number: e.reg_number || "", vat_number: e.vat_number || "", branch: e.branch || "" }));
     const keep = addedExporters().filter(a => !fresh.some(e => exporterKey(e) === exporterKey(a)));
-    saveGlobal({ addedExporters: fresh.concat(keep) });
+    saveGlobal({ [envKey("addedExporters")]: fresh.concat(keep) });
     exporters = fresh.concat(exporters.filter(e => !fresh.some(f => exporterKey(f) === exporterKey(e))));
     saveUserData({ ...userData(), exporterId: exporterKey(fresh[0]) });
     session.log("✓ ضفت المصدّر: " + fresh.map(e => e.name).join("، ") + " واخترته");
@@ -143,7 +148,7 @@ function addExporters(list) {
     focusToolWindow();
 }
 function focusToolWindow() {
-    const script = "$w = New-Object -ComObject WScript.Shell; $w.SendKeys('%'); [void]$w.AppActivate('ACID Sandbox')";
+    const script = "$w = New-Object -ComObject WScript.Shell; $w.SendKeys('%'); [void]$w.AppActivate('ACID Tool')";
     spawn("powershell.exe", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", script], { detached: true, stdio: "ignore", windowsHide: true }).unref();
 }
 let findingExporter = false;
@@ -264,10 +269,22 @@ function emit(type, data) {
     for (const res of clients) res.write("data: " + JSON.stringify(event) + "\n\n");
 }
 
-const session = new AcidSession(line => emit("log", line));
+const sandboxSession = new AcidSession(line => emit("log", line));
+const localSession = new LocalSession(line => emit("log", line));
+let session = sandboxSession;
 const ucrRunner = new UcrRunner(line => emit("log", line));
 let cargoxAnswer = null;
 let cargoxAcid = "";
+const localDocuments = new LocalDocuments(line => { emit("log", line); emit("cargox", { acid: localDocuments.current, state: "step", text: line }); });
+// Local covers issuing the ACID, its documents and the 46 only: no temporary admission and no cars.
+function localProblem(plan) {
+    if (env !== "local") return "";
+    const regime = regimes.find(r => r.code === String(plan.regime)) || {};
+    if (/سماح/.test(regime.name || "")) return "السماح المؤقت مش متاح على Local. اختار نظام تاني من بيانات ACID";
+    if (hasCar(plan.items)) return "بنود السيارات مش متاحة على Local. غيّر البند من بيانات ACID";
+    return "";
+}
+const docEnv = data => data && data.env === "local" ? "local" : "sandbox";
 const cargox = new CargoXSender(
     line => { emit("log", line); emit("cargox", { acid: cargox.current || cargoxAcid, state: "step", text: line }); },
     (kind, message) => new Promise((resolve, reject) => {
@@ -283,7 +300,7 @@ const cargox = new CargoXSender(
 
 let c46Answer = null;
 let c46Running = "";
-const cycle46 = new Cycle46(session, line => emit("log", line), data => {
+const cycle46 = new Cycle46(sandboxSession, line => emit("log", line), data => {
     if (data.state === "labels" && Array.isArray(data.labels) && data.labels.some(Boolean)) saveGlobal({ c46: { ...c46Settings(), labels: data.labels } });
     emit("c46", data);
 }, (acid, kind, payload) => new Promise((resolve, reject) => {
@@ -402,6 +419,17 @@ const server = http.createServer(async (req, res) => {
         req.on("close", () => clients.delete(res));
         return;
     }
+    if (req.method === "POST" && req.url === "/api/env") {
+        const body = await readJson(req);
+        const next = body.env === "local" ? "local" : "sandbox";
+        if (next !== env) {
+            if (busy || (session.page && session.organizations)) return send(res, 409, { error: "اخرج الأول عشان تغيّر البيئة", env });
+            session.user = null;
+            env = next;
+            session = env === "local" ? localSession : sandboxSession;
+        }
+        return send(res, 200, { env, users: knownUsers() });
+    }
     if (req.method === "POST" && req.url === "/api/users/forget") {
         const body = await readJson(req);
         return send(res, 200, { users: forgetUser(body.user) });
@@ -409,6 +437,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && req.url === "/api/login") {
         const body = await readJson(req);
         if (!body.user) return send(res, 400, { error: "اكتب اسم المستخدم" });
+        if (body.env && body.env !== env) return send(res, 409, { error: "البيئة اتغيّرت، حدّث الصفحة وجرّب تاني" });
         if (busy && !loginTask) return send(res, 409, { error: "فيه عملية شغالة دلوقتي، استنى لما تخلص" });
         send(res, 202, { started: true });
         const gen = ++loginGen;
@@ -425,9 +454,9 @@ const server = http.createServer(async (req, res) => {
             history.length = 0;
             pending = [];
             const loginStarted = Date.now();
-            await session.start(body.user, body.pass || config.sandboxPassword, body.show === true);
+            await session.start(body.user, body.pass || envPassword(), body.show === true);
             stillMine();
-            session.log("الدخول على sandbox.nafeza.gov.eg");
+            session.log("الدخول على " + (env === "local" ? "nafeza.local" : "sandbox.nafeza.gov.eg"));
             const readyStarted = Date.now();
             await session.portalReady();
             stillMine();
@@ -509,7 +538,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && req.url === "/api/data") {
         const ready = !!(session.page && session.organizations);
-        return send(res, 200, { data: session.user ? publicData() : null, ucr: globalUcr(), ucrUser: readAll().ucrUser || "", regimes, account: ready ? accountView() : null, exporters: ready ? exportersView() : [], user: session.user || "", users: knownUsers() });
+        return send(res, 200, { env, data: session.user ? publicData() : null, ucr: globalUcr(), ucrUser: readAll().ucrUser || "", regimes, account: ready ? accountView() : null, exporters: ready ? exportersView() : [], user: session.user || "", users: knownUsers() });
     }
     if (req.method === "POST" && req.url === "/api/data") {
         const body = await readJson(req);
@@ -519,6 +548,8 @@ const server = http.createServer(async (req, res) => {
         if (!items.length) return send(res, 400, { error: "ضيف بند واحد على الأقل" });
         if (bad >= 0) return send(res, 400, { error: "البند " + (bad + 1) + ": الكود لازم 10 أرقام والقيمة أكبر من صفر" });
         if (!regimes.some(r => r.code === String(body.regime))) return send(res, 400, { error: "اختار النظام الجمركي" });
+        const notLocal = localProblem({ regime: body.regime, items });
+        if (notLocal) return send(res, 400, { error: notLocal });
         const transport = body.transport === "air" ? "air" : "sea";
         const shipDate = String(body.shipDate || "").trim();
         const shipProblem = shippingProblem(shipDate, transport);
@@ -557,6 +588,9 @@ const server = http.createServer(async (req, res) => {
         if (!exporter) return send(res, 400, { error: "اختار المصدّر من صفحة البيانات" });
         const shipProblem = shippingProblem(userData().shipDate, userData().transport === "air" ? "air" : "sea");
         if (shipProblem) return send(res, 400, { error: shipProblem + ". عدّله من بيانات ACID" });
+        if (env === "local" && (body.car || body.temp)) return send(res, 400, { error: "السيارات والسماح المؤقت مش متاحين على Local" });
+        const notLocal = localProblem(userData());
+        if (notLocal) return send(res, 400, { error: notLocal });
         if (body.car && body.temp) return send(res, 400, { error: "اختار «كارتة سيارة» أو «سماح مؤقت»، مش الاتنين في نفس الطلب" });
         session.plan = { regime: userData().regime, transport: userData().transport, shipDate: userData().shipDate, declarant: userData().declarant, items: userData().items };
         if (body.car) {
@@ -571,7 +605,7 @@ const server = http.createServer(async (req, res) => {
             dropPending();
             const started = Date.now();
             session.log("المصدّر: " + exporter.name + " · العدد: " + count + " · " + (session.plan.transport === "air" ? "جوي" : "بحري") + (body.car ? " · اقرار سيارات (" + CAR_TARIFF + ")" : "") + (body.temp ? " · سماح مؤقت (النظام " + TEMP_REGIME + ")" : ""));
-            emit("batch", { count, workers: Math.min(count, BATCH_WORKERS) });
+            emit("batch", { count, workers: env === "local" ? 1 : Math.min(count, BATCH_WORKERS) });
             const results = await session.runBatch(exporter, count, item => {
                 if (item.acid) session.log("✓ ACID " + item.index + ": " + item.acid);
                 else session.log("✗ ACID " + item.index + ": " + item.error.message);
@@ -587,6 +621,7 @@ const server = http.createServer(async (req, res) => {
         const body = await readJson(req);
         const user = String(body.user || "").trim();
         if (!user) return send(res, 400, { error: "اكتب اسم المستخدم" });
+        if (env === "local") return send(res, 400, { error: "الـ UCR مش متاح على Local" });
         if (busy) return send(res, 409, { error: "فيه عملية شغالة دلوقتي، استنى لما تخلص" });
         saveGlobal({ ucrUser: user });
         const ucr = globalUcr();
@@ -633,9 +668,11 @@ const server = http.createServer(async (req, res) => {
         const body = await readJson(req);
         const acids = [...new Set((Array.isArray(body.acids) ? body.acids : [body.acid]).map(a => String(a || "").replace(/\D/g, "")))];
         if (!acids.length || !acids.every(a => /^\d{19}$/.test(a))) return send(res, 400, { error: "رقم ACID غلط" });
-        if (cargox.running) return send(res, 409, { error: "فيه إرسال لـ CargoX شغال دلوقتي" });
+        if (cargox.running || localDocuments.running) return send(res, 409, { error: "فيه رفع مستندات شغال دلوقتي" });
+        const elsewhere = acids.filter(a => docEnv(docData(a)) !== env);
+        if (elsewhere.length) return send(res, 400, { error: "مش من " + (env === "local" ? "Local" : "Sandbox") + ": " + elsewhere.join("، ") });
         let account = null;
-        if (body.accountId) {
+        if (body.accountId && env !== "local") {
             try { account = loadCargoxAccount(String(body.accountId)); }
             catch (e) { return send(res, 500, { error: "مقدرتش أفك تشفير بيانات الحساب: " + e.message }); }
             if (!account) return send(res, 404, { error: "الحساب ده مش موجود" });
@@ -645,11 +682,11 @@ const server = http.createServer(async (req, res) => {
         const report = outcome => {
             if (outcome.ok) return emit("cargox", { acid: outcome.acid, state: "done", ok: true, result: outcome.result });
             const e = outcome.error || {};
-            emit("log", "✗ CargoX " + outcome.acid + ": " + e.message);
+            emit("log", "✗ المستندات " + outcome.acid + ": " + e.message);
             for (const d of e.details || []) emit("log", "   " + d);
             emit("cargox", { acid: outcome.acid, state: "done", ok: false, message: e.message, details: e.details || [], shot: shotOf(e, "CargoX " + outcome.acid), guide: e.guide || "" });
         };
-        try { await cargox.sendMany(acids, account, report); }
+        try { await (env === "local" ? localDocuments.sendMany(acids, report) : cargox.sendMany(acids, account, report)); }
         catch (e) { for (const acid of acids) report({ acid, ok: false, error: e }); }
         finally {
             cargoxAnswer = null;
@@ -682,6 +719,7 @@ const server = http.createServer(async (req, res) => {
             try { cargox = JSON.parse(fs.readFileSync(path.join(docsRoot, name, "cargox.json"), "utf8")); } catch {}
             try { c46 = JSON.parse(fs.readFileSync(path.join(docsRoot, name, "c46.json"), "utf8")); } catch {}
             const d = docData(name) || {};
+            if (docEnv(d) !== env) continue;
             const tax = String((d.importer || {}).tax || "");
             const mine = myTaxes.length && tax ? myTaxes.includes(tax) : !d.user || d.user === me;
             if (me && !mine) continue;
@@ -713,6 +751,7 @@ const server = http.createServer(async (req, res) => {
             waiting.reject(new Error("اتلغى"));
         }
         cargox.cancel();
+        localDocuments.cancel();
         return send(res, 200, { ok: true });
     }
     if (req.method === "POST" && req.url === "/api/logout") {
@@ -760,6 +799,8 @@ const server = http.createServer(async (req, res) => {
         const acid = String(body.acid || "").replace(/\D/g, "");
         const info = /^\d{19}$/.test(acid) ? docData(acid) : null;
         if (!info) return send(res, 404, { error: "مفيش مستندات للرقم ده في docs" });
+        if (docEnv(info) !== env) return send(res, 400, { error: "الـ ACID ده مش من " + (env === "local" ? "Local" : "Sandbox") });
+        if (env === "local" && !fs.existsSync(path.join(docsRoot, acid, "cargox.json"))) return send(res, 400, { error: "ارفع مستندات الـ ACID ده الأول" });
         const documentId = String(body.documentId || "").replace(/\D/g, "");
         if (!info.documentId && documentId) {
             info.documentId = documentId;
@@ -769,6 +810,7 @@ const server = http.createServer(async (req, res) => {
         if (info.user && info.user !== String(session.user || "").toUpperCase()) return send(res, 400, { error: "الـ ACID ده بتاع " + info.user + " وانت داخل بـ " + String(session.user).toUpperCase() + ": ادخل بـ " + info.user + " الأول" });
         send(res, 202, { started: true });
         c46Running = acid;
+        cycle46.session = session;
         return guarded(res, async () => {
             try {
                 if (!info.documentId) {

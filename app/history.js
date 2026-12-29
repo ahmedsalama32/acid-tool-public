@@ -40,6 +40,10 @@ function summary(acid) {
         return { key: stage.key, title: stage.title, finished, done: finished ? steps.length : doneCount, total: steps.length, steps, next: finished ? "" : (steps.find(s => !s.done) || {}).name || "" };
     });
     if (progress.c46.signed && progress.c46.signed.length) stages[2].signed = progress.c46.signed;
+    if (info && info.env === "local") {
+        stages[0].steps[1].name = "المستندات";
+        Object.assign(stages[1], { title: "المستندات", steps: [{ name: "رفع المستندات", done: !!cargox, at: (cargox || {}).at || "" }], done: cargox ? 1 : 0, total: 1, next: cargox ? "" : "رفع المستندات" });
+    }
     const current = stages.find(s => !s.finished);
     return { acid, stages, current: current ? current.key : "done", number46: c46 ? c46.number : "" };
 }

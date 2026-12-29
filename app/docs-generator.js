@@ -7,6 +7,12 @@ const TEMPLATE = path.join(__dirname, "templates", "invoice-template.xlsx");
 const TAR = fs.existsSync("C:/Windows/System32/tar.exe") ? "C:/Windows/System32/tar.exe" : "tar";
 const docsRoot = path.join(__dirname, "..", "docs");
 
+function docFolders() {
+    fs.mkdirSync(docsRoot, { recursive: true });
+    return fs.readdirSync(docsRoot);
+}
+docFolders();
+
 const pad = n => String(n).padStart(2, "0");
 const destName = code => ({ EGALY: "Alexandria", EGCAI: "Cairo", EGSOK: "Sokhna", EGPSD: "Port Said", EGDAM: "Damietta" })[code] || code;
 const ascii = s => /^[\x20-\x7E]*$/.test(s || "");
@@ -366,7 +372,7 @@ function generateDocs(info, outDir) {
     return { dir: outDir, files };
 }
 
-module.exports = { generateDocs, docInfo, docsRoot };
+module.exports = { generateDocs, docInfo, docsRoot, docFolders };
 
 if (require.main === module) {
     const input = process.argv[2];

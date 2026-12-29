@@ -2,7 +2,7 @@ const path = require("path");
 const fs = require("fs");
 const net = require("net");
 const dns = require("dns");
-const { generateDocs, docInfo, docsRoot } = require("./docs-generator");
+const { generateDocs, docInfo, docsRoot, docFolders } = require("./docs-generator");
 const { ssoByRequests, hasPortalSession } = require("./sso-http");
 const { shippingProblem, shippingTimes } = require("./ship-date");
 const { TeachGuide, isTeach } = require("./teach");
@@ -223,7 +223,7 @@ async function blockHeavy(context) {
     });
 }
 
-function allowLocalSigner(dir) {
+function allowLocalSigner(dir, origin) {
     const file = path.join(dir, "Default", "Preferences");
     let prefs = {};
     try { prefs = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
@@ -231,7 +231,7 @@ function allowLocalSigner(dir) {
     const now = String((Date.now() + 11644473600000) * 1000);
     const allow = { last_modified: now, setting: 1 };
     for (const kind of ["loopback_network", "local_network_access", "local_network"])
-        exceptions[kind] = { ...(exceptions[kind] || {}), "https://eservices.nafeza.gov.eg:443,*": allow };
+        exceptions[kind] = { ...(exceptions[kind] || {}), [origin + ",*"]: allow };
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(prefs));
 }
@@ -368,7 +368,7 @@ class AcidSession {
             throw new ToolError("setup", "مفيش Chrome ولا Edge على الجهاز");
         this.log("المتصفح: " + path.basename(browserPath));
         this.show = show;
-        allowLocalSigner(profileDir);
+        allowLocalSigner(profileDir, "https://eservices.nafeza.gov.eg:443");
         this.netArgs = await networkArgs(line => this.log(line));
         stillMine();
         this.context = await chromium.launchPersistentContext(profileDir, { headless: !show, locale: "ar-EG", viewport: { width: 1400, height: 900 }, executablePath: browserPath, args: this.netArgs });
@@ -1009,7 +1009,7 @@ class AcidSession {
         const user = String(this.user || "").toUpperCase();
         const tax = String((this.org && this.org.tax_number) || "");
         let latest = null;
-        for (const folder of fs.readdirSync(docsRoot)) {
+        for (const folder of docFolders()) {
             try {
                 const file = path.join(docsRoot, folder, "data.json");
                 const info = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -1037,7 +1037,7 @@ class AcidSession {
     exporterWorkedBefore(exporter) {
         const name = String((exporter && exporter.name) || "").trim().toLowerCase();
         if (!name) return false;
-        for (const folder of fs.readdirSync(docsRoot)) {
+        for (const folder of docFolders()) {
             try {
                 const info = JSON.parse(fs.readFileSync(path.join(docsRoot, folder, "data.json"), "utf8"));
                 if (/^\d{19}$/.test(String(info.acid || "")) && String((info.exporter && info.exporter.name) || "").trim().toLowerCase() === name) return true;
@@ -1058,7 +1058,7 @@ class AcidSession {
         const wanted = String((exporter && exporter.name) || "").trim().toLowerCase();
         if (!wanted) return "";
         let latest = null;
-        for (const folder of fs.readdirSync(docsRoot)) {
+        for (const folder of docFolders()) {
             try {
                 const file = path.join(docsRoot, folder, "data.json");
                 const info = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -1547,7 +1547,7 @@ class AcidSession {
             vars.evVal = document.querySelector("[name=__EVENTVALIDATION]").value;
             vars.rvToken = document.querySelector("[name=__RequestVerificationToken]").value;
             const map = {}; const seen = [];
-            const url = location.origin + "/NafezaIPSYSTest/MainForm.aspx";
+            const url = location.origin + (location.pathname.startsWith("/Ajax/") ? "/Ajax/MainForm.aspx" : "/NafezaIPSYSTest/MainForm.aspx");
             const say = async (text) => { if (window.__acidStep) await window.__acidStep(text); };
 
             const known = new Set();
@@ -2063,4 +2063,4 @@ class AcidSession {
     }
 }
 
-module.exports = { networkArgs, BATCH_WORKERS, AcidSession, createBody, ToolError, buildSteps, normalizePlan, replaySteps, profileDir, chromium, browserPath, blockHeavy };
+module.exports = { allowLocalSigner, networkArgs, BATCH_WORKERS, AcidSession, createBody, ToolError, buildSteps, normalizePlan, replaySteps, profileDir, chromium, browserPath, blockHeavy };

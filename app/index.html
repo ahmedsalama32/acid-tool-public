@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ACID Sandbox</title>
+<title>ACID Tool</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%20394%20394%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill%3D%22%231d529b%22%20d%3D%22M0%200H275L208%2068H68Z%22%2F%3E%3Cpath%20fill%3D%22%23213d7a%22%20d%3D%22M0%200L68%2068V209L0%20276Z%22%2F%3E%3Cpath%20fill%3D%22%231d529b%22%20d%3D%22M394%20119V394L326%20326V184Z%22%2F%3E%3Cpath%20fill%3D%22%23213d7a%22%20d%3D%22M394%20394H118L185%20326H326Z%22%2F%3E%3Cpath%20fill%3D%22%23006b3c%22%20d%3D%22M258%2068L326%200H394V69L326%20137V68Z%22%2F%3E%3Cpath%20fill%3D%22%23006b3c%22%20d%3D%22M138%20257V326L70%20394V326H1L69%20257Z%22%2F%3E%3C%2Fsvg%3E">
 <script>
 (function () {
@@ -743,6 +743,32 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
 .signonly:has(input:checked){border-style:solid;border-color:#b45309;background:#fef3c7;color:#78350f;box-shadow:0 0 0 3px rgba(180,83,9,.15)}
 .signonly:has(input:checked) .hint{color:#92400e}
 .signonly:has(input:checked) b::after{content:" ✓ مفعّل";font-size:13px;font-weight:700;color:#b45309}
+/* Environment: sandbox / local */
+.envrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:background .2s,border-color .2s}
+.envrow .envtxt{flex:1;display:flex;flex-direction:column;gap:3px}
+.envrow .envtxt b{font-size:16px;letter-spacing:.02em}.envrow .envtxt span{font-size:13px;opacity:.8}
+.envbadge{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:999px;font:700 12px/1 var(--num);letter-spacing:.14em;white-space:nowrap}
+.envbadge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* Sandbox: navy and gold */
+html[data-env="sandbox"]{--gold:#16213f;--gold-3:#0b1328;--accent-ink:#16213f;--tint:#f7f1e3;--tint-line:#e4cf9a}
+html[data-env="sandbox"] header.top{box-shadow:inset 0 -2px 0 #c9a54e,0 6px 18px rgba(11,19,40,.06)}
+html[data-env="sandbox"] header.top::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#8c6a24,#e6c879 30%,#fff1c4 50%,#e6c879 70%,#8c6a24)}
+html[data-env="sandbox"] .envbadge{color:#f3dc9b;background:linear-gradient(135deg,#0b1328,#1f2d57);box-shadow:inset 0 0 0 1px #c9a54e,0 2px 6px rgba(11,19,40,.25)}
+html[data-env="sandbox"] .envrow{background:linear-gradient(135deg,#0b1328,#1c2a52);border-color:#c9a54e;color:#f6ecd2}
+html[data-env="sandbox"] .envrow .switch input:checked+i{background:linear-gradient(90deg,#b8893a,#e6c879)}
+html[data-theme][data-env="sandbox"] .btn:not(.secondary):not(.ghost){background:linear-gradient(180deg,#1f2d57,#0f1934);border-color:#c9a54e;color:#f3dc9b}
+html[data-theme][data-env="sandbox"] .btn:not(.secondary):not(.ghost):hover{background:linear-gradient(180deg,#26366a,#16213f)}
+
+/* Local: orange, plainly a work machine */
+html[data-env="local"]{--gold:#ea580c;--gold-3:#c2410c;--accent-ink:#ea580c;--tint:#fff7ed;--tint-line:#fdba74}
+html[data-env="local"] header.top{box-shadow:inset 0 -4px 0 #f97316}
+html[data-env="local"] header.top::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:repeating-linear-gradient(-45deg,#f97316 0 12px,#1f2937 12px 24px)}
+html[data-env="local"] .envbadge{color:#fff;background:#ea580c;box-shadow:0 2px 6px rgba(234,88,12,.35)}
+html[data-env="local"] .envrow{background:#fff7ed;border:2px dashed #f97316;color:#7c2d12}
+html[data-env="local"] .envrow .switch input+i{background:#f97316}
+html[data-env] header.top{position:sticky}
+html[data-env="local"] .sandboxonly{display:none!important}
 </style>
 </head>
 <body>
@@ -767,6 +793,7 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
   <div class="top-in">
     <button class="gear burger" type="button" id="burger" title="القائمة" aria-label="القائمة" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="brand" href="#run" title="نافذة" aria-label="نافذة"><svg viewBox="0 0 394 394" xmlns="http://www.w3.org/2000/svg"><path fill="#1d529b" d="M0 0H275L208 68H68Z"/><path fill="#213d7a" d="M0 0L68 68V209L0 276Z"/><path fill="#1d529b" d="M394 119V394L326 326V184Z"/><path fill="#213d7a" d="M394 394H118L185 326H326Z"/><path fill="#006b3c" d="M258 68L326 0H394V69L326 137V68Z"/><path fill="#006b3c" d="M138 257V326L70 394V326H1L69 257Z"/></svg></a>
+    <span class="envbadge" id="envBadge" title="البيئة اللي الـ tool شغّالة عليها">SANDBOX</span>
     <nav class="tabs"><a href="#run" id="tabRun" class="on">إصدار ACID / UCR</a><a href="#cargox" id="tabCx">رفع المستندات (CargoX)</a><a href="#track" id="tabTrack">طلب الإفراج (46)</a><a href="#data" id="tabData">بيانات الطلبات</a></nav>
     
     <span class="spacer"></span>
@@ -788,6 +815,11 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
     <div class="step active" id="step1">
       <div class="step-h"><h2>الدخول</h2></div>
       <div id="loginForm">
+        <label class="envrow" for="envToggle">
+          <span class="switch"><input type="checkbox" id="envToggle" role="switch" checked><i></i></span>
+          <span class="envtxt"><b id="envName">Sandbox</b><span id="envHint">sandbox.nafeza.gov.eg، الدخول بالباسورد المحفوظ</span></span>
+          <span class="envbadge" aria-hidden="true">SANDBOX</span>
+        </label>
         <div class="field"><label for="user">اسم المستخدم</label>
           <div class="userbar"><div class="acidwrap"><input class="input" id="user" type="text" value="ARABWORLD" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="userMenu"><div class="acidmenu usermenu" id="userMenu" role="listbox" hidden></div></div><button class="btn" id="login">دخول</button></div>
         </div>
@@ -810,15 +842,15 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
   <div class="col" id="runCol">
   <section class="card">
     <div class="step locked" id="step3">
-      <div class="step-h"><h2>إصدار ACID / UCR</h2><span class="hsub">اختار العدد ودوس إصدار</span></div>
-      <div class="carrow"><button type="button" class="cartog" id="carMode" aria-pressed="false" title="ACID بند سيارة، والـ 46 بيتعمل «اقرار سيارات» ويضيف «كارتة سيارة» لوحده"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h11l3 5h2v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M5 12h14"/></svg>كارتة سيارة</button><button type="button" class="cartog" id="tempMode" aria-pressed="false" title="ACID بنظام 599 (وارد سماح مؤقت)، والـ 46 بيربط «صنف السماح المؤقت» لوحده"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg>سماح مؤقت</button><span class="carhint" id="carHint" hidden>الـ ACID هيطلع بند سيارة (8702100010)، والـ 46 هيتعمل «اقرار سيارات» ويضيف «كارتة سيارة» لوحده</span><span class="carhint" id="tempHint" hidden>الـ ACID هيطلع بنظام 599 (وارد سماح مؤقت)، والـ 46 هيربط «صنف السماح المؤقت» لوحده. المستورد لازم يكون له أصناف سماح مؤقت مسجلة</span></div>
+      <div class="step-h"><h2 id="runTitle">إصدار ACID / UCR</h2><span class="hsub">اختار العدد ودوس إصدار</span></div>
+      <div class="carrow sandboxonly"><button type="button" class="cartog" id="carMode" aria-pressed="false" title="ACID بند سيارة، والـ 46 بيتعمل «اقرار سيارات» ويضيف «كارتة سيارة» لوحده"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h11l3 5h2v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M9.5 17h5M5 12h14"/></svg>كارتة سيارة</button><button type="button" class="cartog" id="tempMode" aria-pressed="false" title="ACID بنظام 599 (وارد سماح مؤقت)، والـ 46 بيربط «صنف السماح المؤقت» لوحده"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg>سماح مؤقت</button><span class="carhint" id="carHint" hidden>الـ ACID هيطلع بند سيارة (8702100010)، والـ 46 هيتعمل «اقرار سيارات» ويضيف «كارتة سيارة» لوحده</span><span class="carhint" id="tempHint" hidden>الـ ACID هيطلع بنظام 599 (وارد سماح مؤقت)، والـ 46 هيربط «صنف السماح المؤقت» لوحده. المستورد لازم يكون له أصناف سماح مؤقت مسجلة</span></div>
       <div class="run-bar">
         
         <div class="seg" id="seg">
           <button type="button" data-n="1" class="on">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button><button type="button" data-n="7">7</button><button type="button" data-n="8">8</button><button type="button" data-n="9">9</button><button type="button" data-n="10">10</button>
         </div>
         <span class="spacer" style="flex:1"></span>
-        <button class="btn lg secondary" id="runUcr" disabled><svg class="icon"><use href="#i-play"/></svg><span id="ucrText">إصدار UCR</span></button>
+        <button class="btn lg secondary sandboxonly" id="runUcr" disabled><svg class="icon"><use href="#i-play"/></svg><span id="ucrText">إصدار UCR</span></button>
         <button class="btn lg" id="run" disabled><svg class="icon"><use href="#i-play"/></svg><span id="runText">إصدار ACID</span></button>
       </div>
       <div class="live" id="liveRun" role="status" hidden><span class="spin"></span><span class="txt"></span></div>
@@ -845,7 +877,7 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
 
 <main class="view one" id="viewCx">
     <section class="card" id="cxCard">
-      <div class="panel-h"><h3>رفع المستندات على CargoX</h3><span class="meta" id="cxCardMeta"></span></div>
+      <div class="panel-h"><h3 id="cxCardTitle">رفع المستندات على CargoX</h3><span class="meta" id="cxCardMeta"></span></div>
       <div class="panel-b">
         <div class="field"><label for="cxDocs">ACID من المستندات اللي عندك</label><div class="acidwrap"><div class="tagbox" id="cxBox"><span class="chips" id="cxChips"></span><input id="cxDocs" class="tagin" dir="rtl" inputmode="numeric" autocomplete="off" placeholder="اكتب رقم الـ ACID أو جزء منه" role="combobox" aria-expanded="false" aria-controls="cxDocsMenu"></div><div class="acidmenu" id="cxDocsMenu" role="listbox" hidden></div></div><div class="cxdocst" id="cxDocsStatus"></div></div>
         <div class="actions"><button class="btn" id="cxDocsSend"><svg class="icon"><use href="#i-send"/></svg><span id="cxDocsSendText">رفع المرفقات وإرسال</span></button></div>
@@ -876,7 +908,7 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
       </details>
 </section>
 <section class="view" id="viewData">
-  <div class="subtabs" role="tablist"><a href="#data" data-h="#data">بيانات ACID</a><a href="#ucr" data-h="#ucr">بيانات UCR</a><a href="#c46" data-h="#c46">بيانات طلب الإفراج (46)</a></div>
+  <div class="subtabs" role="tablist"><a href="#data" data-h="#data">بيانات ACID</a><a href="#ucr" data-h="#ucr" class="sandboxonly">بيانات UCR</a><a href="#c46" data-h="#c46">بيانات طلب الإفراج (46)</a></div>
   <section class="card">
     <div class="step d-acid"><div class="step-h"><h2>البوابة</h2></div>
       <div class="grid2">
@@ -925,7 +957,7 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
   </section>
 </section>
 <section class="view" id="viewC46">
-  <div class="subtabs" role="tablist"><a href="#data" data-h="#data">بيانات ACID</a><a href="#ucr" data-h="#ucr">بيانات UCR</a><a href="#c46" data-h="#c46">بيانات طلب الإفراج (46)</a></div>
+  <div class="subtabs" role="tablist"><a href="#data" data-h="#data">بيانات ACID</a><a href="#ucr" data-h="#ucr" class="sandboxonly">بيانات UCR</a><a href="#c46" data-h="#c46">بيانات طلب الإفراج (46)</a></div>
   <section class="card">
     <div class="panel-h"><h3>بيانات طلب الإفراج (46)</h3><span class="meta">بتتطبق على كل ACID بيتعمله 46</span></div>
     <div class="panel-b">
@@ -995,7 +1027,7 @@ html[data-theme="modern"] #toast.bad{background:var(--bad)}
 </dialog>
 <dialog id="cxDlg">
   <button class="xclose" type="button" id="cxClose" title="إغلاق" aria-label="إغلاق"><svg class="icon"><use href="#i-x"/></svg></button>
-  <h3>إرسال لـ CargoX</h3>
+  <h3 id="cxDlgTitle">إرسال لـ CargoX</h3>
   <div class="cxacids" id="cxAcid"></div>
   <div class="cxdone" id="cxDone" role="status" hidden><div class="ic"><svg class="icon" id="cxDoneIcon"><use href="#i-check"/></svg></div><div><b id="cxDoneTitle"></b><span id="cxDoneSub"></span></div></div>
   <form id="cxPick" method="dialog" hidden>
@@ -1366,6 +1398,7 @@ function showData(d) {
   if (d.exporterId && exporterList.some(e => e.id === d.exporterId)) $("expSelect").value = d.exporterId;
   syncExpBtn();
   $("regSelect").value = d.regime;
+  if ($("regSelect").selectedIndex < 0) $("regSelect").value = "399";
   $("trSelect").value = d.transport === "air" ? "air" : "sea";
   $("shipDate").value = d.shipDate || "";
   fillDeclarant(d.declarant || "");
@@ -1441,6 +1474,7 @@ function total(arr = lines, totalId = "total") { $(totalId).textContent = arr.re
 let shownLoggedIn = null;
 let shownC46Settings = false;
 function showView() {
+  if (acidEnv === "local" && location.hash === "#ucr") history.replaceState(null, "", "#data");
   const hash = location.hash || "#run";
   const dataPage = ["#data", "#ucr", "#c46"].includes(hash);
   const page = dataPage || hash === "#cargox" || hash === "#track" ? hash : "#run";
@@ -1576,7 +1610,7 @@ function renderItems() {
       acts.appendChild(b);
       if (it.docs) {
         const f = document.createElement("button");
-        f.className = "icon-btn"; f.title = "مستندات CargoX (فاتورة PDF + Excel + بوليصة)"; f.innerHTML = svg("i-folder");
+        f.className = "icon-btn"; f.title = (acidEnv === "local" ? "المستندات" : "مستندات CargoX") + " (فاتورة PDF + Excel + بوليصة)"; f.innerHTML = svg("i-folder");
         f.onclick = () => fetch("/api/open-docs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acid: it.acid }) });
         acts.appendChild(f);
         const cx = document.createElement("button");
@@ -1671,7 +1705,9 @@ function renderGallery() {
   document.querySelectorAll("#galDlg .gtabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === galState.tab));
   $("galFolderTxt").textContent = galState.tab === "shots" ? "فولدر صور الأخطاء" : "فولدر الفيديوهات";
   $("galKinds").innerHTML = "";
+  if (acidEnv === "local" && galState.kind === "ucr") galState.kind = "";
   for (const [k, name] of GAL_KINDS) {
+    if (acidEnv === "local" && k === "ucr") continue;
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = name;
@@ -1682,7 +1718,7 @@ function renderGallery() {
   const body = $("galBody");
   body.innerHTML = "";
   if (galState.tab === "guides") {
-    const list = guides.filter(g => !galState.kind || (g.kind || galKindOf(g.title)) === galState.kind);
+    const list = guides.filter(g => (acidEnv !== "local" || (g.kind || galKindOf(g.title)) !== "ucr") && (!galState.kind || (g.kind || galKindOf(g.title)) === galState.kind));
     if (!list.length) { body.innerHTML = '<div class="gempty">مفيش شروحات لسه. شغّل «وضع التعليم» من الإعدادات وابدأ أي عملية.</div>'; return; }
     const wrap = document.createElement("div"); wrap.className = "glist";
     for (const g of list) {
@@ -1700,7 +1736,7 @@ function renderGallery() {
     }
     body.appendChild(wrap);
   } else {
-    const list = shots.filter(x => !galState.kind || galKindOf(x.source || "") === galState.kind);
+    const list = shots.filter(x => (acidEnv !== "local" || galKindOf(x.source || "") !== "ucr") && (!galState.kind || galKindOf(x.source || "") === galState.kind));
     if (!list.length) { body.innerHTML = '<div class="gempty">مفيش صور أخطاء.</div>'; return; }
     const grid = document.createElement("div"); grid.className = "ggrid";
     for (const x of list) {
@@ -1945,7 +1981,7 @@ function render46List(list) {
     if (stage && stage.key !== "aci") {
       const b = document.createElement("button");
       b.className = "btn"; b.type = "button";
-      b.textContent = stage.key === "cargox" ? "CargoX" : "46" + (stage.done ? " (يكمّل)" : "");
+      b.textContent = stage.key === "cargox" ? (acidEnv === "local" ? "رفع المستندات" : "CargoX") : "46" + (stage.done ? " (يكمّل)" : "");
       b.title = stage.next ? "يبدأ من: " + stage.next : "";
       b.disabled = busy || running46 === a.acid;
       b.onclick = ev => { ev.stopPropagation(); stage.key === "cargox" ? startCargoX(a.acid) : start46(a.acid); };
@@ -2315,8 +2351,9 @@ async function startCargoX(acids) {
   $("cxGo").textContent = "إرسال";
   cxRetry = false;
   for (const id of ["cxLogin", "cxOtp", "cxKey"]) $(id).hidden = true;
-  $("cxPick").hidden = false;
+  $("cxPick").hidden = acidEnv === "local";
   if (!cxDlg.open) cxDlg.showModal();
+  if (acidEnv === "local") return runCargoX(cxActive, "");
   const r = await fetch("/api/cargox-accounts");
   fillAccounts((await r.json()).accounts || []);
 }
@@ -2337,7 +2374,7 @@ function cxSentLine(acid) {
   const s = cxSent[acid];
   if (!s) return "";
   const at = new Date(s.at);
-  return "✓ " + CX_SENT_TEXT + " · " + at.toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
+  return "✓ " + (s.env === "local" ? "المستندات اتسجّلت على نافذة Local" : CX_SENT_TEXT) + " · " + at.toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
 }
 
 let cxDocsList = [];
@@ -2577,6 +2614,10 @@ function showCargoX(d) {
     $("cxDoneTitle").textContent = ok === total ? (total === 1 ? "الـ ACID اتبعت على CargoX" : "اتبعتوا كلهم على CargoX (⁦" + total + " ACID⁩)") : ok ? ok + " من " + total + " اتبعتوا، و" + failed.length + (failed.length === 1 ? " فشل" : " فشلوا") : "ولا ACID اتبعت";
     $("cxDoneSub").textContent = ok ? "جاهز" + (ok === 1 ? "" : "ين") + " لطلب الإفراج (46)" : "شوف السبب تحت ودوس إعادة المحاولة";
     if ($("cxDone").dataset.guide) { $("cxDoneSub").appendChild(document.createElement("br")); $("cxDoneSub").appendChild(guideLink($("cxDone").dataset.guide)); delete $("cxDone").dataset.guide; }
+    if (acidEnv === "local") {
+      $("cxDoneTitle").textContent = $("cxDoneTitle").textContent.replace("على CargoX", "على نافذة Local");
+      if (ok) $("cxDoneSub").textContent = "اتأكدنا إن الفاتورة والبوليصة اتسجّلوا";
+    }
     $("cxTo46").hidden = ok === 0;
     $("cxEnd").hidden = false;
     $("cxMore").hidden = false;
@@ -2637,7 +2678,7 @@ function showCargoX(d) {
   }
 }
 
-$("cxRetryBtn").onclick = () => $("cxPick").requestSubmit();
+$("cxRetryBtn").onclick = () => acidEnv === "local" ? startCargoX(cxBatch) : $("cxPick").requestSubmit();
 $("cxMore").onclick = () => { const on = cxDlg.classList.toggle("showsteps"); $("cxMore").textContent = on ? "إخفاء الخطوات" : "عرض الخطوات"; };
 $("cxTo46").onclick = () => { cxDlg.close(); c46Filter = "c46"; c46Page = 1; $("c46Any").value = ""; location.hash = "#track"; load46(); };
 
@@ -2687,8 +2728,47 @@ $("login").onclick = () => {
   setActivity("login");
   logEl.textContent = "";
   items = []; renderItems();
-  post("/api/login", { user: $("user").value.trim() });
+  post("/api/login", { user: $("user").value.trim(), env: acidEnv });
 };
+let acidEnv = localStorage.getItem("acidEnv") === "local" ? "local" : "sandbox";
+function fillRegimes() {
+  const chosen = $("regSelect").value;
+  const list = acidEnv === "local" ? regimes.filter(r => !/سماح/.test(r.name)) : regimes;
+  $("regSelect").innerHTML = list.map(r => '<option value="' + r.code + '">' + r.code + " · " + r.name.replace(/</g, "&lt;") + "</option>").join("");
+  $("regSelect").value = list.some(r => r.code === chosen) ? chosen : "399";
+}
+function renderEnv() {
+  const local = acidEnv === "local";
+  document.documentElement.dataset.env = acidEnv;
+  $("envToggle").checked = !local;
+  $("envName").textContent = local ? "Local" : "Sandbox";
+  $("envHint").textContent = local ? "nafeza.local، الدخول بالباسورد المحفوظ" : "sandbox.nafeza.gov.eg، الدخول بالباسورد المحفوظ";
+  for (const b of document.querySelectorAll(".envbadge")) b.textContent = local ? "LOCAL" : "SANDBOX";
+  document.title = "ACID Tool · " + (local ? "LOCAL" : "SANDBOX");
+  $("tabRun").textContent = $("runTitle").textContent = local ? "إصدار ACID" : "إصدار ACID / UCR";
+  fillRegimes();
+  $("tabCx").textContent = local ? "رفع المستندات" : "رفع المستندات (CargoX)";
+  $("cxCardTitle").textContent = local ? "رفع المستندات على نافذة Local" : "رفع المستندات على CargoX";
+  $("cxDlgTitle").textContent = local ? "رفع المستندات على نافذة Local" : "إرسال لـ CargoX";
+}
+async function switchEnv(next) {
+  const r = await fetch("/api/env", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ env: next }) });
+  const j = await r.json();
+  acidEnv = j.env;
+  if (r.ok) {
+    localStorage.setItem("acidEnv", acidEnv);
+    knownUsers = j.users || [];
+    $("user").value = knownUsers.length ? knownUsers[0].user : "";
+    renderUserMenu();
+    cxChips = [];
+    renderChips();
+    loadDocsAcids();
+  } else toast(j.error, false);
+  renderEnv();
+  if (location.hash === "#ucr") showView();
+}
+$("envToggle").onchange = () => switchEnv($("envToggle").checked ? "sandbox" : "local");
+renderEnv();
 let knownUsers = [];
 let userMenuOpen = false;
 let userMenuActive = -1;
@@ -2858,7 +2938,7 @@ $("run").onclick = () => {
   runLabel = "ACID";
   setActivity("acid");
   addLog("—");
-  post("/api/run", { count, car: carMode, temp: tempMode });
+  post("/api/run", acidEnv === "local" ? { count } : { count, car: carMode, temp: tempMode });
 };
 $("addLine").onclick = () => { lines.push({ tariff: "", value: 1000, state: "", name: "" }); renderLines(); };
 $("uTr").onchange = () => fillUcrCodes($("uTr").value);
@@ -2914,11 +2994,12 @@ $("copy").onclick = () => {
 };
 fetch("/api/data").then(r => r.json()).then(j => {
   regimes = j.regimes;
-  $("regSelect").innerHTML = regimes.map(r => '<option value="' + r.code + '">' + r.code + " · " + r.name.replace(/</g, "&lt;") + "</option>").join("");
-  $("regSelect").value = "399";
+  fillRegimes();
   knownUsers = j.users || [];
   if (!j.account && knownUsers.length) $("user").value = knownUsers[0].user;
   renderUserMenu();
+  if (j.account) { acidEnv = j.env; renderEnv(); }
+  else if (j.env !== acidEnv) switchEnv(acidEnv);
   if (j.account) { if (j.user) $("user").value = j.user; showAccount(j.account); showExporters(j.exporters); }
   ucrData = j.ucr;
   if (j.data) showData(j.data);
