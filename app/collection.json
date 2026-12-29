@@ -1,0 +1,1349 @@
+{
+  "info": {
+    "name": "ACID on Nafeza1 Sandbox",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Creates a commercial ACI request on sandbox.nafeza.gov.eg and returns the preliminary number (الرقم التعريفي المبدئي).\n\nToken (each session):\n1. Sign in at https://sandbox.nafeza.gov.eg with the test user.\n2. Open DevTools (F12) > Network, click anything that calls api-sandbox.nafeza.gov.eg (for example طلبات التسجيل المسبق للشحنات), open the request and copy the Authorization header value without the word Bearer.\n3. Paste it into the collection variable accessToken and Send within a minute: the token lives only 60 seconds (401 means copy a new one).\n\nThen Send. The preliminary number goes to preliminaryNumber and the eservices link to continueUrl (open it in the browser where you are signed in to finish the request).\n\nNot covered: finishing the request in eservices (NafezaIPSYSTest is an ASP.NET page, not an API), and adding a new exporter (that call needs a reCAPTCHA token). The body uses an exporter that already exists for this importer.\n\nFolder 2 continues in eservices and reads the final ACID (see its description)."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Preliminary number (api-sandbox)",
+      "item": [
+        {
+          "name": "Create commercial ACI request (preliminary number)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"accessToken\"))",
+                  "    throw new Error(\"Put the Bearer token in the collection variable accessToken first (see the collection description).\");",
+                  "",
+                  "const pad = n => String(n).padStart(2, \"0\");",
+                  "const day = 24 * 60 * 60 * 1000;",
+                  "const date = d => d.getFullYear() + \"-\" + pad(d.getMonth() + 1) + \"-\" + pad(d.getDate());",
+                  "const dateTime = d => date(d) + \" \" + pad(d.getHours()) + \":\" + pad(d.getMinutes()) + \":00\";",
+                  "const now = new Date();",
+                  "const departureInDays = Number(pm.collectionVariables.get(\"departureInDays\") || 1);",
+                  "const arrivalInDays = Number(pm.collectionVariables.get(\"arrivalInDays\") || 3);",
+                  "const stamp = String(now.getTime()).slice(-8);",
+                  "",
+                  "pm.variables.set(\"invoiceNumber\", \"INV-\" + stamp);",
+                  "pm.variables.set(\"purchaseOrder\", \"PO-\" + stamp);",
+                  "pm.variables.set(\"invoiceDate\", date(now));",
+                  "pm.variables.set(\"purchaseOrderDate\", date(new Date(now.getTime() - 7 * day)));",
+                  "pm.variables.set(\"departureTime\", dateTime(new Date(now.getTime() + departureInDays * day)));",
+                  "pm.variables.set(\"arrivalTime\", dateTime(new Date(now.getTime() + arrivalInDays * day)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Created (201)\", () => pm.expect(pm.response.code).to.eql(201));",
+                  "",
+                  "if (body.data && body.data.message) {",
+                  "    const number = (body.data.message.match(/\\d+/) || [\"\"])[0];",
+                  "    pm.collectionVariables.set(\"preliminaryNumber\", number);",
+                  "    pm.collectionVariables.set(\"continueUrl\", body.data.redirect_to || \"\");",
+                  "    const doc = (body.data.redirect_to || \"\").match(/DocumentID=(\\d+)/);",
+                  "    if (doc) pm.collectionVariables.set(\"documentId\", doc[1]);",
+                  "    console.log(body.data.message);",
+                  "    console.log(\"Continue in eservices:\", body.data.redirect_to);",
+                  "} else {",
+                  "    console.log(\"Response\", JSON.stringify(body, null, 2));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              },
+              {
+                "key": "X-CLIENT-TYPE",
+                "value": "web"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode_of_transport\": 1,\n  \"importer\": {\n    \"id\": {{importerId}},\n    \"name\": \"العالم العربى للاستيراد والتصدير والاستثمار\",\n    \"city\": \"الإسكندرية\",\n    \"city_code\": \"EGALY\",\n    \"address\": \"108 شارع عباس العقاد م 0 نصر - القاهرة رقم ملف /6888ق\",\n    \"country\": \"مصر\",\n    \"tax_number\": \"200233645\",\n    \"commercial_registration\": \"8172\",\n    \"phone\": \"+201098711343\",\n    \"fax\": \"+201098711343\",\n    \"website\": \"\"\n  },\n  \"foreign_organizations\": [\n    {\n      \"branch\": \"Pudong Branch\",\n      \"network_id\": \"b4476a2d-523e-4265-8d5e-c4b6153c10d7\",\n      \"name\": \"mts.ahmed.salama\",\n      \"address\": \"No. 100, Century Avenue, Pudong New Area\",\n      \"country_label\": \"\",\n      \"website\": \"\",\n      \"city\": \"Shanghai\",\n      \"email\": \"\",\n      \"phone\": \"+201098711343\",\n      \"fax\": \"\",\n      \"vat_number\": \"\",\n      \"reg_number\": \"10203227407322\",\n      \"type\": 3,\n      \"country_code\": \"CN\",\n      \"country\": \"China\",\n      \"identifier_number\": \"10203227407322\",\n      \"identifier_type\": 2,\n      \"contact\": {\n        \"name\": \"ahmed\",\n        \"phone\": \"+201011144552\",\n        \"landline_no\": \"+201054411225\",\n        \"email\": \"abc@yahoo.com\",\n        \"national_id\": \"\"\n      },\n      \"invoices\": [\n        {\n          \"purchase_order\": \"{{purchaseOrder}}\",\n          \"purchase_order_date\": \"{{purchaseOrderDate}}\",\n          \"invoice_number\": \"{{invoiceNumber}}\",\n          \"invoice_date\": \"{{invoiceDate}}\",\n          \"invoice_type\": 1,\n          \"incoterm_type_code\": 4,\n          \"shipment_port\": {\n            \"code\": \"ADCAN\",\n            \"type\": 0,\n            \"name\": \"Canillo\"\n          },\n          \"shipment_port_code\": \"ADCAN\",\n          \"shipment_port_label\": \"Canillo\",\n          \"exporterCountry\": \"China\",\n          \"arrivalPort\": {\n            \"code\": \"EGALY\",\n            \"type\": 1,\n            \"name\": \"الإسكندرية\"\n          },\n          \"bank\": {\n            \"id\": \"400\",\n            \"swift_code\": \"BMISEGCXCOL\"\n          },\n          \"description\": \"test\"\n        }\n      ]\n    }\n  ],\n  \"destination_port\": \"EGALY\",\n  \"estimated_departure_time\": \"{{departureTime}}\",\n  \"estimated_arrival_time\": \"{{arrivalTime}}\",\n  \"customs_submission_type_code\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/v1/aci/create/commercial",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "v1",
+                "aci",
+                "create",
+                "commercial"
+              ]
+            },
+            "description": "Same call the sandbox portal makes on تحقق من البيانات و أرسل الطلب. Body copied from a real request made with the test user (importer ARABWORLD, exporter mts.ahmed.salama, sea, Alexandria). Each run gets a new invoice and PO number, today's invoice date, and departure/arrival dates from today (departureInDays / arrivalInDays).\n\nResponse 201: data.message has the preliminary number, data.redirect_to opens the request in eservices (NafezaIPSYSTest) to finish it."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Complete in eservices and get the ACID",
+      "description": "Replays the eservices screens (ASP.NET WebForms) recorded on 2026-11-29 for one commercial request: invoice total, payment terms, one item (tariff 8484900000, CN, CNALC), save, then طلب رقم ACID. The last request reads the ACID number from api-sandbox.\n\nBefore running:\n1. Sign in to eservices (NafezaIPSYSTest) in Chrome.\n2. DevTools > Network > click any MainForm.aspx request > Request Headers > copy the whole Cookie value into the collection variable eservicesCookie.\n3. Run folder 1 first (it sets preliminaryNumber and documentId), then run this folder in the Collection Runner (the waiting steps repeat only there).\n4. The last step uses the api-sandbox token, which lives only 60 seconds: paste a fresh accessToken just before it, or read the ACID from the eservices list.\n\nEvery step sends the page tokens (__VIEWSTATEKEY, __EVENTVALIDATION) taken from the previous answer, and dialog ids are matched by the order they open. If the screen changes (new field, new dialog), record a new HAR and regenerate.",
+      "item": [
+        {
+          "name": "01. Load the request",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx?Service=OpenDocument&RecordType=7003&TypeCode=1000&SubTypeCode=0&RSPAgency=EMOFECA&DocumentID={{documentId}}",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ],
+              "query": [
+                {
+                  "key": "Service",
+                  "value": "OpenDocument"
+                },
+                {
+                  "key": "RecordType",
+                  "value": "7003"
+                },
+                {
+                  "key": "TypeCode",
+                  "value": "1000"
+                },
+                {
+                  "key": "SubTypeCode",
+                  "value": "0"
+                },
+                {
+                  "key": "RSPAgency",
+                  "value": "EMOFECA"
+                },
+                {
+                  "key": "DocumentID",
+                  "value": "{{documentId}}"
+                }
+              ]
+            },
+            "description": "Opens the request created in folder 1 directly (same page the portal's redirect_to link lands on, DocumentID taken from it). The test checks that it is the preliminary number from folder 1.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const text = pm.response.text();",
+                  "const number = pm.collectionVariables.get(\"preliminaryNumber\");",
+                  "pm.test(\"Opened request \" + number, () => pm.expect(!number || text.includes(\"Pre ACID : \" + number)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02. Invoice total + currency",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Sets the invoice total (invoiceTotal) and currency USD.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl00%24ctl01%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl00%24ctl01%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl00%24ctl00%24cn%24tx={{invoiceTotal}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl00%24ctl01%24cn%24ctl00%24cn%24tx=USD&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "03. Payment: one installment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Payment terms = دفعة واحدة.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl01%24ctl02%24cn%24dl&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl00%24ctl02%24cn%24tx=1&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl01%24ctl02%24cn%24dl=%D8%AF%D9%81%D8%B9%D8%A9%20%D9%88%D8%A7%D8%AD%D8%AF%D8%A9&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl01%24ctl02%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "04. Confirm (هل أنت متأكد؟)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Answers yes in the confirmation dialog.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww4%24wf%24lf%24ph%24ctl00%24ctl01%24ctl00&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww4%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww4%24wf%24lf%24ph%24ctl00%24ctl01%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "05. Payment method + add item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Payment method Open Account, then opens the add-item dialog.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl12%24ctl02%24ctl00%24ctl02%24ctl00%24ctl00&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl04%24ctl01%24ctl00%24cn%24dl=Open%20Account&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl23%24ctl00%24ctl00%24ctl12%24ctl02%24ctl00%24ctl02%24ctl00%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "06. Item: open tariff search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Opens the tariff lookup.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl05%24cn%24ctl02%24ctl00&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl05%24cn%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "07. Tariff search 8484",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Searches tariff 8484.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl02&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24cn%24tx=8484&_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24ck%24ck=on&_mw%24ww5%24ww6%24whf=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl02&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "08. Pick 8484900000",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Selects the first result.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl05%24ctl05gv&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24ck%24ck=on&_mw%24ww5%24ww6%24whf=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl05%24ctl05gv&__EVENTARGUMENT=RowDoubleClick%240&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "09. Confirm tariff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Confirms the tariff choice.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl09%24ctl00&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24ck%24ck=on&_mw%24ww5%24ww6%24whf=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24ww6%24wf%24lf%24ph%24ctl00%24ctl09%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "10. Country of origin CN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Country of origin.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl07%24cn%24ctl00%24cn&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl07%24cn%24ctl00%24cn%24tx=CN&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl07%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "11. Loading place CNALC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Loading place.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl09%24cn%24ctl00%24cn&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl09%24cn%24ctl00%24cn%24tx=CNALC&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl09%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "12. Item field = 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Same value as the recorded run.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl08%24cn%24ctl00%24cn&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl08%24cn%24ctl00%24cn%24tx=3&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl08%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "13. Standard: Egyptian mandatory (EC)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Specification type.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl14%24cn%24dl&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl14%24cn%24dl=%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B5%D9%81%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D9%8F%D9%84%D8%B2%D9%85%D8%A9%20%28EC%29&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl14%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "14. Save item (quantities/amounts 123)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Saves the item.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl16%24cn%24tx=123&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl18%24cn%24tx=123&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl20%24cn%24tx=123&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl22%24cn%24tx=123&_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl01%24ctl24%24cn%24tx=123&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "15. Close item dialog",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "إغلاق.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&UBALocationInfo=3%7C31.188585677500225%7C29.921045675433195&_hw%24whf=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "16. Save request (حفظ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Saves the request. A warnings dialog opens.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&UBALocationInfo=3%7C31.188432687553647%7C29.92111456866953&_hw%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "17. Close warnings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Closes الأخطاء و التنبيهات.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=3%7C31.188432687553647%7C29.92111456866953&_hw%24whf=&_mw%24ww7%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "18. Request ACID (طلب رقم ACID)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Starts rules and fees execution (a background task).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&UBALocationInfo=3%7C31.188432687553647%7C29.92111456866953&_hw%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "19. Wait for rules and fees",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Polls the task until it finishes (repeats in the Collection Runner).",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=_mw%24ww8%24wf%24lf%24ctl04%7C_mw%24ww8%24wf%24lf%24{{tk}}&UBALocationInfo=3%7C31.188432687553647%7C29.92111456866953&_hw%24whf=&_mw%24ww8%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww8%24wf%24lf%24{{tk}}&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const text = pm.response.text();",
+                  "const attempts = Number(pm.collectionVariables.get(\"pollAttempts\") || 0) + 1;",
+                  "pm.collectionVariables.set(\"pollAttempts\", attempts);",
+                  "const stillRunning = text.includes(pm.collectionVariables.get(\"tkRaw\")) && pm.collectionVariables.get(\"newWindowThisStep\") !== \"1\";",
+                  "if (stillRunning && attempts < 40) {",
+                  "    console.log(\"Rules and fees still running, attempt\", attempts);",
+                  "    setTimeout(() => {}, 3000);",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.collectionVariables.unset(\"pollAttempts\");",
+                  "    pm.test(\"Task finished\", () => pm.expect(stillRunning).to.eql(false));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. Close final warnings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded; charset=UTF-8"
+              },
+              {
+                "key": "X-MicrosoftAjax",
+                "value": "Delta=true"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "XMLHttpRequest"
+              },
+              {
+                "key": "Origin",
+                "value": "https://eservices.nafeza.gov.eg"
+              },
+              {
+                "key": "Referer",
+                "value": "{{eservicesUrl}}/MainForm.aspx"
+              },
+              {
+                "key": "Cookie",
+                "value": "{{eservicesCookie}}"
+              }
+            ],
+            "url": {
+              "raw": "{{eservicesUrl}}/MainForm.aspx",
+              "host": [
+                "{{eservicesUrl}}"
+              ],
+              "path": [
+                "MainForm.aspx"
+              ]
+            },
+            "description": "Closes the last dialog; the server redirects back to the list.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "ScriptManager1=ScriptManager1%7C_mw%24wwC%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=3%7C31.188432687553647%7C29.92111456866953&_hw%24whf=&_mw%24wwB%24whf=&_mw%24wwC%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wwC%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "21. Read the ACID number (api-sandbox)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const number = pm.collectionVariables.get(\"preliminaryNumber\");",
+                  "const rows = body.data || [];",
+                  "const row = rows.find(r => String(r.initial_number) === String(number));",
+                  "const acid = row && row.official_number && !String(row.official_number).includes(\"Pre ACID\") ? String(row.official_number).replace(/[^0-9]/g, \"\") : \"\";",
+                  "if (acid) {",
+                  "    pm.collectionVariables.set(\"acid\", acid);",
+                  "    pm.test(\"ACID: \" + acid, () => pm.expect(acid).to.have.lengthOf(19));",
+                  "    console.log(\"ACID:\", acid);",
+                  "} else {",
+                  "    const attempts = Number(pm.collectionVariables.get(\"acidAttempts\") || 0) + 1;",
+                  "    pm.collectionVariables.set(\"acidAttempts\", attempts);",
+                  "    if (attempts < 10) {",
+                  "        setTimeout(() => {}, 5000);",
+                  "        pm.execution.setNextRequest(pm.info.requestName);",
+                  "    } else {",
+                  "        pm.collectionVariables.unset(\"acidAttempts\");",
+                  "        pm.test(\"ACID issued\", () => pm.expect.fail(\"Request \" + number + \" has no ACID yet: \" + (row ? row.official_number + \" / \" + row.business_state : \"not in the first page\")));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "ar"
+              },
+              {
+                "key": "X-CLIENT-TYPE",
+                "value": "web"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"page\": 1, \"per_page\": 20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiUrl}}/v1/organizations-and-accounts/declarations",
+              "host": [
+                "{{apiUrl}}"
+              ],
+              "path": [
+                "v1",
+                "organizations-and-accounts",
+                "declarations"
+              ]
+            },
+            "description": "Same list the portal shows in طلبات التسجيل المسبق. Finds the row whose initial_number is the preliminary number and reads official_number (the 19-digit ACID). Uses the api-sandbox token (accessToken)."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "apiUrl",
+      "value": "https://api-sandbox.nafeza.gov.eg"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "importerId",
+      "value": "265"
+    },
+    {
+      "key": "departureInDays",
+      "value": "1"
+    },
+    {
+      "key": "arrivalInDays",
+      "value": "3"
+    },
+    {
+      "key": "preliminaryNumber",
+      "value": ""
+    },
+    {
+      "key": "continueUrl",
+      "value": ""
+    },
+    {
+      "key": "eservicesUrl",
+      "value": "https://eservices.nafeza.gov.eg/NafezaIPSYSTest"
+    },
+    {
+      "key": "eservicesCookie",
+      "value": ""
+    },
+    {
+      "key": "invoiceTotal",
+      "value": "123"
+    },
+    {
+      "key": "acid",
+      "value": ""
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.request.url.toString().includes(\"eservices.nafeza.gov.eg\"))",
+          "    return;",
+          "if (!pm.collectionVariables.get(\"eservicesCookie\"))",
+          "    throw new Error(\"Put the eservices Cookie header in the collection variable eservicesCookie first (see the folder description).\");",
+          "if (!pm.collectionVariables.get(\"documentId\"))",
+          "    throw new Error(\"Run folder 1 first: it sets documentId from the portal's redirect_to link.\");",
+          "pm.collectionVariables.set(\"newWindowThisStep\", \"0\");",
+          "if (pm.request.body && pm.request.body.raw) {",
+          "    const map = JSON.parse(pm.collectionVariables.get(\"windowMap\") || \"{}\");",
+          "    const raw = pm.request.body.raw.replace(/(%24|_)ww([0-9A-Za-z]+)(?=%24|_)/g, (all, sep, id) => map[\"ww\" + id] ? sep + map[\"ww\" + id] : all);",
+          "    pm.request.body.update(raw);",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.request.url.toString().includes(\"eservices.nafeza.gov.eg\"))",
+          "    return;",
+          "const text = pm.response.text();",
+          "const pick = (re) => { const m = text.match(re); return m ? m[1] : null; };",
+          "const vsKey = pick(/\\|hiddenField\\|__VIEWSTATEKEY\\|([^|]*)\\|/) || pick(/name=\"__VIEWSTATEKEY\"[^>]*value=\"([^\"]*)\"/);",
+          "const evVal = pick(/\\|hiddenField\\|__EVENTVALIDATION\\|([^|]*)\\|/) || pick(/name=\"__EVENTVALIDATION\"[^>]*value=\"([^\"]*)\"/);",
+          "const rvToken = pick(/name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]*)\"/);",
+          "if (vsKey) pm.collectionVariables.set(\"vsKey\", encodeURIComponent(vsKey));",
+          "if (evVal) pm.collectionVariables.set(\"evVal\", encodeURIComponent(evVal));",
+          "if (rvToken) pm.collectionVariables.set(\"rvToken\", encodeURIComponent(rvToken));",
+          "const tk = pick(/(tk_[0-9a-f]{32})/);",
+          "if (tk) { pm.collectionVariables.set(\"tk\", tk); pm.collectionVariables.set(\"tkRaw\", tk); }",
+          "",
+          "if (pm.request.method === \"GET\") {",
+          "    pm.test(\"Signed in to eservices\", () => pm.expect(text.includes(\"__VIEWSTATEKEY\")).to.eql(true));",
+          "    pm.collectionVariables.set(\"windowMap\", \"{}\");",
+          "    pm.collectionVariables.set(\"seenWindows\", \"[]\");",
+          "    return;",
+          "}",
+          "",
+          "const recordedOrder = [\"ww4\", \"ww5\", \"ww6\", \"ww7\", \"ww8\", \"wwC\"];",
+          "const map = JSON.parse(pm.collectionVariables.get(\"windowMap\") || \"{}\");",
+          "const seen = JSON.parse(pm.collectionVariables.get(\"seenWindows\") || \"[]\");",
+          "const ids = [];",
+          "for (const m of text.matchAll(/_mw_((?:ww[0-9A-Za-z]+_)*ww[0-9A-Za-z]+)_wf/g)) {",
+          "    const last = m[1].split(\"_\").pop();",
+          "    if (!ids.includes(last)) ids.push(last);",
+          "}",
+          "for (const id of ids) {",
+          "    if (seen.includes(id)) continue;",
+          "    seen.push(id);",
+          "    const next = recordedOrder.find(r => !map[r]);",
+          "    if (next) { map[next] = id; pm.collectionVariables.set(\"newWindowThisStep\", \"1\"); }",
+          "}",
+          "pm.collectionVariables.set(\"windowMap\", JSON.stringify(map));",
+          "pm.collectionVariables.set(\"seenWindows\", JSON.stringify(seen));",
+          "",
+          "pm.test(\"HTTP 200\", () => pm.expect(pm.response.code).to.eql(200));",
+          "pm.test(\"Not an error page\", () => pm.expect(text.startsWith(\"1|#||\")).to.eql(true));",
+          "const alert = pick(/\\|error\\|[^|]*\\|([^|]+)\\|/);",
+          "if (alert) console.log(\"Server error:\", alert);"
+        ]
+      }
+    }
+  ]
+}

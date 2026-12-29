@@ -1,0 +1,10 @@
+# per person, never in the repo
+app/config.json
+docs/
+error-screenshots/
+videos/
+guides/
+cases/
+
+# backups
+*.bak46

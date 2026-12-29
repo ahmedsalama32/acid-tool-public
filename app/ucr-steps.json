@@ -1,0 +1,171 @@
+[
+ {
+  "name": "مقدم البيان",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl04%24ctl00%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl04%24ctl00%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl04%24ctl00%24cn%24ctl00%24cn%24tx={{exporter}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl03%24cn%24tx={{mobile}}"
+ },
+ {
+  "name": "النظام الجمركي",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl00%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl00%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl00%24cn%24ctl00%24cn%24tx={{regime}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "نظام الخضوع",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl01%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl01%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl06%24ctl01%24cn%24ctl00%24cn%24tx={{submission}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "جمرك الإجراءات",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl07%24ctl00%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl07%24ctl00%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl07%24ctl00%24cn%24ctl00%24cn%24tx={{customs}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "القيمة ونوع النقل",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl00%24cn%24dl&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl00%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl04%24ctl06%24cn%24tx={{declared}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl00%24cn%24dl={{mode}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "نوع الشحنة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl01%24cn%24dl&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl01%24cn%24dl=%D8%AD%D8%A7%D9%88%D9%8A%D8%A7%D8%AA+%D9%83%D8%A7%D9%85%D9%84%D8%A9&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl01%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "جمرك التصدير النهائي",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl02%24cn%24ctl00%24cn&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl02%24cn%24ctl00%24cn%24tx={{customs}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl02%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "ميناء الشحن",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl03%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl03%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl03%24cn%24ctl00%24cn%24tx={{loading}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "ميناء الوصول",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl04%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl04%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl00%24ctl04%24cn%24ctl00%24cn%24tx={{arrival}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "التوكيل الملاحي",
+  "seaOnly": true,
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl01%24ctl00%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl01%24ctl00%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl01%24ctl00%24cn%24ctl00%24cn%24tx={{agent}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "موقع التخزين",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl02%24ctl02%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl02%24ctl02%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl11%24ctl00%24ctl00%24ctl02%24ctl02%24cn%24ctl00%24cn%24tx={{storage}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "حفظ الطلب",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true",
+  "openAlias": "ww4"
+ },
+ {
+  "name": "تنبيهات الحفظ",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww4%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww4%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww4%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true",
+  "needs": "ww4"
+ },
+ {
+  "name": "أضف فاتورة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl00%24ctl00%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl00%24ctl00%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "رقم الفاتورة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl02%24cn%24dl&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl00%24cn%24tx={{invoiceNumber}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl02%24cn%24dl=FOB&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl02%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "المستورد الأجنبي",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl05%24cn%24ctl00%24cn&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04%24cn%24tx={{importerName}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl05%24cn%24ctl00%24cn%24tx={{importerCountry}}&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl02%24ctl00%24ctl05%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "قيمة الفاتورة والعملة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl03%24ctl00%24ctl01%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl03%24ctl00%24ctl01%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl03%24ctl00%24ctl00%24cn%24tx={{invoiceTotal}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl03%24ctl00%24ctl01%24cn%24ctl00%24cn%24tx=USD&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "حفظ الفاتورة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl03%24ctl00%24ctl04%24cn%24tx={{itemCount}}&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl04%24ctl00%24ctl00%24cn%24dl=Open+Account&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true",
+  "openAlias": "ww5"
+ },
+ {
+  "name": "تنبيهات حفظ الفاتورة",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww5%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww5%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true",
+  "needs": "ww5"
+ },
+ {
+  "name": "أضف صنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl14%24ctl02%24ctl00%24ctl02%24ctl00%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl17%24ctl00%24ctl00%24ctl14%24ctl02%24ctl00%24ctl02%24ctl00%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "opens": true,
+  "openAlias": "ww6",
+  "item": "start"
+ },
+ {
+  "name": "رقم الصنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl05%24cn%24dl&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl03%24cn%24tx={{productCode}}&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl05%24cn%24dl=%D8%AA%D8%B1%D9%82%D9%8A%D9%85+%D8%A7%D9%84%D9%85%D9%8F%D8%B5%D8%AF%D8%B1&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl05%24cn%24dl&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "بحث البند التعريفي",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl04%24cn%24ctl02%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl00%24ctl12%24cn%24tx={{itemDesc}}&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl04%24cn%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "opens": true,
+  "openAlias": "ww7"
+ },
+ {
+  "name": "استرجاع البند",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl02&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24cn%24tx={{tariff}}&_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24ck%24ck=on&_mw%24ww6%24ww7%24whf=&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl02&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "اختيار البند",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl09%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00%24ctl00%24ctl00%24ck%24ck=on&_mw%24ww6%24ww7%24whf=&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24ww7%24wf%24lf%24ph%24ctl00%24ctl09%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "دولة المنشأ",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl06%24cn%24ctl00%24cn&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl06%24cn%24ctl00%24cn%24tx={{origin}}&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl06%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "غرض التصدير",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl07%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl07%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl07%24cn%24ctl00%24cn%24tx=4&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "بحث نوع الصنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl12%24cn%24ctl02%24ctl00&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl12%24cn%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true",
+  "opens": true,
+  "openAlias": "ww8"
+ },
+ {
+  "name": "اختيار نوع الصنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24ww8%24wf%24lf%24ph%24ctl00%24ctl03%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24ww8%24whf=index%3D_mw_ww6_ww8_wf_lf_ph_ctl00_ctl02%3A0%2C%7C&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24ww8%24wf%24lf%24ph%24ctl00%24ctl03%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "الكمية",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl33%24cn%24ctl00%24cn&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl15%24cn%24tx=1&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl32%24cn%24tx={{itemValue}}&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl33%24cn%24ctl00%24cn%24tx=KGM&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl33%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ },
+ {
+  "name": "الوزن",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl35%24cn%24ctl00%24cn&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl35%24cn%24ctl00%24cn&__EVENTARGUMENT=EnterKeyPressed&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl34%24cn%24tx={{itemValue}}&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl35%24cn%24ctl00%24cn%24tx=KGM&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "حفظ الصنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl05%24ctl01%24ctl41%24cn%24tx={{itemValue}}&_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl01%24ctl08%24ctl01%24ctl00%24cn%24tx={{itemValue}}&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__ASYNCPOST=true"
+ },
+ {
+  "name": "إغلاق الصنف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww6%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww6%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__VIEWSTATEENCRYPTED=&__EVENTVALIDATION={{evVal}}&__ASYNCPOST=true",
+  "item": "end"
+ },
+ {
+  "name": "حفظ الأصناف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl01&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "openAlias": "ww9"
+ },
+ {
+  "name": "تنبيهات حفظ الأصناف",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24ww9%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24ww9%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24ww9%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "needs": "ww9"
+ },
+ {
+  "name": "طلب رقم UCR",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wf%24lf%24ph%24ctl00%24ctl00%24ctl02%24ctl00%24ctl04&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "opens": true,
+  "openAlias": "wwA"
+ },
+ {
+  "name": "Wait for rules and fees",
+  "body": "ScriptManager1=_mw%24wwA%24wf%24lf%24ctl04%7C_mw%24wwA%24wf%24lf%24{{tk}}&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wwA%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wwA%24wf%24lf%24{{tk}}&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true",
+  "poll": true,
+  "opens": true,
+  "openAlias": "wwB",
+  "pollMs": 1000
+ },
+ {
+  "name": "Close final warnings",
+  "body": "ScriptManager1=ScriptManager1%7C_mw%24wwB%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&UBALocationInfo=1%7C0%7C0&_hw%24whf=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhv=&_mw%24wf%24lf%24ph%24ctl00%24ctl01%24ctl02%24ctl00%24ctl12%24ctl02%24ifhn=&_mw%24wwA%24whf=&_mw%24wwB%24whf=&_mw%24whf=&_fw%24whf=&__RequestVerificationToken={{rvToken}}&__EVENTTARGET=_mw%24wwB%24wf%24lf%24ph%24ctl00%24ctl02%24ctl00&__EVENTARGUMENT=&__LASTFOCUS=&__VIEWSTATEKEY={{vsKey}}&__VIEWSTATE=&__EVENTVALIDATION={{evVal}}&__VIEWSTATEENCRYPTED=&__ASYNCPOST=true"
+ }
+]
