@@ -11,6 +11,7 @@ taskkill /FI "WINDOWTITLE eq ACID Tool (Nafeza1 sandbox)*" /T /F >nul 2>nul
 timeout /t 1 /nobreak >nul
 
 rem Get the latest version before starting (skipped if git or the network is missing).
+if exist "%LOCALAPPDATA%\ACID-Tool\git\cmd\git.exe" set "PATH=%LOCALAPPDATA%\ACID-Tool\git\cmd;%PATH%"
 if exist "%~dp0.git" (
     where git >nul 2>nul && (
         echo Checking for updates...
