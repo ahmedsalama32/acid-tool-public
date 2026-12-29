@@ -1448,7 +1448,7 @@ class AcidSession {
         for (let attempt = 1; attempt <= 2; attempt++) {
             let title = "";
             try { title = await this.openRequest(documentId); }
-            catch (e) { if (attempt === 2) throw e; this.log("فتح الطلب فشل (" + e.message + ")، إعادة"); }
+            catch (e) { if (attempt === 2 || e.refused) throw e; this.log("فتح الطلب فشل (" + e.message + ")، إعادة"); }
             if (title)
                 return title;
             this.log("الطلب لسه ماتفتحش (العنوان فاضي)، إعادة فتح (" + attempt + ")");
@@ -1947,7 +1947,7 @@ class AcidSession {
             try {
                 opened = await this.openRequestWithRetry(preliminary.documentId);
             } catch (e) {
-                if (round < 4 && retryable.includes(e.kind)) {
+                if (round < 4 && !e.refused && retryable.includes(e.kind)) {
                     this.log("فشل فتح الطلب، إعادة: " + e.message);
                     if (e.kind === "session") await relogin();
                     continue;

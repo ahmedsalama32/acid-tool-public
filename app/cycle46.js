@@ -33,9 +33,12 @@ const CAR_SUBTYPE = "اقرار سيارات";
 const VEHICLE_TARIFF = /^87(02|03|04|05|11)/;
 const STEP_FINISH = "إنهاء التوقيع و المراجعة";
 const STEP_START = "بدء الإجراءات الجمركية";
+const POST_WAIT = 60 * 1000;
+const START_WAIT = 210 * 1000;
 
 const DEFAULTS = {
     location: "2005514",
+    locationAir: "978",
     locationSearch: "الاسكندرية",
     determinants: ["نعم", "لا", "لا", "لا", "لا", "لا", "لا"],
     labels: [],
@@ -55,6 +58,17 @@ const LOCATIONS = [
     ["200200", "ساحة صادر الاسكندرية"],
     ["3", "مخازن دخان داخلي الاسكندرية"],
 ];
+
+const AIR_LOCATIONS = [
+    ["978", "ساحة كشف اير فرانس"],
+    ["324", "منافست لوفتهانزا"],
+    ["2005580", "مستودع DHL"],
+    ["2001822", "مؤسسة مصر الطيران"],
+    ["109", "مستودع فيديكس"],
+    ["209", "مستودع البريد السريع"],
+    ["32401", "مطار القاهرة شحن جوي CT2"],
+];
+const locationCode = (settings, info) => info && info.env === "local" && info.transport === "air" ? settings.locationAir : settings.location;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -146,8 +160,9 @@ class Cycle46 {
     async postBack(target, arg, fields) {
         if (this.guide) await this.teachStep(target, arg, fields);
         const began = Date.now();
+        const patience = this.patience || POST_WAIT;
         const token = "t" + Date.now() + Math.random().toString(36).slice(2, 8);
-        const result = await this.raw(({ target, arg, fields, token }) => new Promise(resolve => {
+        const result = await this.raw(({ target, arg, fields, token, patience }) => new Promise(resolve => {
             window.__pbToken = token;
             if (!window.__leaveHook) {
                 window.__leaveHook = true;
@@ -162,7 +177,7 @@ class Cycle46 {
             }
             const prm = window.Sys && Sys.WebForms && Sys.WebForms.PageRequestManager && Sys.WebForms.PageRequestManager.getInstance();
             if (!prm) return resolve({ missing: true });
-            const timer = setTimeout(() => resolve({ timeout: true }), 60000);
+            const timer = setTimeout(() => resolve({ timeout: true }), patience);
             const done = (sender, args) => {
                 prm.remove_endRequest(done);
                 clearTimeout(timer);
@@ -174,7 +189,7 @@ class Cycle46 {
             };
             prm.add_endRequest(done);
             setTimeout("__doPostBack(" + JSON.stringify(target) + "," + JSON.stringify(arg) + ")", 0);
-        }), { target, arg: arg || "", fields: fields || {}, token }).catch(e => {
+        }), { target, arg: arg || "", fields: fields || {}, token, patience }).catch(e => {
             if (/Execution context was destroyed|navigat|Target closed|frame was detached/i.test(String(e && e.message)))
                 return { navigated: true };
             throw e;
@@ -183,7 +198,7 @@ class Cycle46 {
         if (result.missing)
             throw new Error("صفحة eservices مش جاهزة للطلبات");
         if (result.timeout)
-            throw new Error("eservices ماردش في 60 ثانية على " + target.split("$").slice(-3).join("$"));
+            throw new Error("eservices ماردش في " + patience / 1000 + " ثانية على " + target.split("$").slice(-3).join("$"));
         if (result.redirect && !result.navigated) {
             for (let i = 0; i < 400; i++) {
                 const same = await this.raw(token => window.__pbToken === token, token).catch(() => false);
@@ -652,10 +667,11 @@ class Cycle46 {
         return read.map(r => r.label);
     }
 
-    async location(settings) {
-        const name = await this.codeEnter(LOCATION_CODE, settings.location);
+    async location(settings, info) {
+        const code = locationCode(settings, info);
+        const name = await this.codeEnter(LOCATION_CODE, code);
         if (!name)
-            throw new Error("كود موقع التسليم " + settings.location + " ماتعرفش");
+            throw new Error("كود موقع التسليم " + code + " ماتعرفش");
         return name;
     }
 
@@ -698,7 +714,7 @@ class Cycle46 {
         if (info && vehicleItems(info).length)
             await this.carSubtype();
         const labels = await this.determinants(settings);
-        const place = await this.location(settings);
+        const place = await this.location(settings, info);
         if (info && (info.env === "local" || this.needDeclarant))
             await this.declarant(info);
         const value = await this.declaredValue();
@@ -712,7 +728,6 @@ class Cycle46 {
     }
 
     async items(info, settings) {
-        const tariff = String(info.items[0].tariff);
         if (info.env === "local" && !(await this.taskId(STEP_ITEMS)))
             throw new Error("أصناف الفاتورة مش موجودة في الطلب. ارفع المستندات تاني من صفحة «رفع المستندات» وبعدها كمّل الـ 46");
         await this.task(STEP_ITEMS);
@@ -725,11 +740,33 @@ class Cycle46 {
         const F = win + "_wf_lf_ph_ctl00_";
         await this.postBack(this.target(F + "ctl02_ctl00_ctl00_ctl03"));
 
-        const checks = this.page.locator("#" + F + "ctl08_ctl08gv input[type=checkbox][id*='_RCk']");
-        const count = await checks.count();
-        if (!count)
+        const tariffs = [...new Set(info.items.map(i => String(i.tariff)))];
+        const done = [];
+        for (const tariff of tariffs) {
+            const result = await this.classifyItems(win, F, tariff, tariffs, settings);
+            if (result) done.push(result);
+        }
+        if (!done.length)
             throw new Error("مفيش أصناف رجعت في نافذة تعديل الأصناف");
-        for (let i = 0; i < count; i++) await checks.nth(i).check({ force: true });
+        if ((await this.windows()).some(w => w.id === win))
+            await this.postBack(this.target(F + "ctl09_ctl00"));
+        await this.follow("قفل نافذة الأصناف");
+        return { tariff: done.map(d => d.tariff).join(" / "), type: done[0].type, gpc: done[0].gpc };
+    }
+
+    async itemRows(F, tariff, tariffs) {
+        const rows = await this.raw(F => [...document.querySelectorAll("#" + F + "ctl08_ctl08gv tr[dgr]")].map(r => ({
+            check: (r.querySelector("input[type=checkbox][id*='_RCk']") || {}).id || "",
+            cells: [...r.cells].map(c => c.textContent.trim()),
+        })).filter(r => r.check), F);
+        const own = r => tariffs.find(t => r.cells.includes(t)) || tariffs[0];
+        return rows.map(r => ({ check: r.check, mine: own(r) === tariff }));
+    }
+
+    async classifyItems(win, F, tariff, tariffs, settings) {
+        const rows = await this.itemRows(F, tariff, tariffs);
+        if (!rows.some(r => r.mine)) return null;
+        for (const row of rows) await this.page.locator("#" + row.check).setChecked(row.mine, { force: true });
 
         await this.postBack(this.target(F + "ctl05_ctl00_ctl00_ctl00_cn_ctl02_ctl00"));
         const pop = await this.raw(win => {
@@ -759,14 +796,11 @@ class Cycle46 {
         await this.postBack(this.target(F + "ctl05_ctl00_ctl03_ctl01"));
         const errors = await this.follow("تعديل الأصناف", win);
         const applied = this.seen.some(t => /تم التنفيذ/.test(t));
-        if ((await this.windows()).some(w => w.id === win))
-            await this.postBack(this.target(F + "ctl09_ctl00"));
-        await this.follow("قفل نافذة الأصناف");
         if (errors)
             throw new Error(errors);
         if (!applied)
             throw new Error("تعديل الأصناف ماأكدش (مفيش تم التنفيذ بنجاح)");
-        return { type, gpc };
+        return { tariff, type, gpc };
     }
 
     async grid(scope, header) {
@@ -1284,7 +1318,14 @@ class Cycle46 {
         if (review)
             return review;
         await this.toMain(info.documentId);
-        await this.task(STEP_START);
+        this.patience = START_WAIT;
+        try { await this.task(STEP_START); }
+        catch (e) {
+            if (!/eservices ماردش/.test(e.message)) throw e;
+            this.log("46 · " + e.message + " · بشوف الرقم طلع ولا لأ");
+            return "";
+        }
+        finally { this.patience = POST_WAIT; }
         return this.follow(STEP_START);
     }
 
@@ -1401,7 +1442,7 @@ class Cycle46 {
                         throw new Error(out.errors);
                     return out;
                 });
-                const values = { "موقع التسليم": settings.location + " " + result.place, "المحددات": settings.determinants.join("/"), "القيمة المحلية": result.value.local, "المصاريف": result.value.expenses, "القيمة المقر عنها": result.value.declared };
+                const values = { "موقع التسليم": locationCode(settings, info) + " " + result.place, "المحددات": settings.determinants.join("/"), "القيمة المحلية": result.value.local, "المصاريف": result.value.expenses, "القيمة المقر عنها": result.value.declared };
                 history.mark(current, values);
                 await shot(current, values);
                 this.emit({ acid, state: "labels", labels: result.labels });
@@ -1457,7 +1498,7 @@ class Cycle46 {
                     await this.toMain(info.documentId);
                     return this.items(info, settings);
                 });
-                const values = { "بند التعريفة": info.items[0].tariff, "نوع الصنف": item.type.slice(0, 60), "GPC": item.gpc.slice(0, 60) };
+                const values = { "بند التعريفة": item.tariff, "نوع الصنف": item.type.slice(0, 60), "GPC": item.gpc.slice(0, 60) };
                 history.mark(current, values);
                 await shot(current, values);
             }
@@ -1496,7 +1537,7 @@ class Cycle46 {
                     await this.toMain(info.documentId);
                     return this.items(info, settings);
                 });
-                history.mark(current, { "بند التعريفة": info.items[0].tariff, "نوع الصنف": item.type.slice(0, 60), "GPC": item.gpc.slice(0, 60) });
+                history.mark(current, { "بند التعريفة": item.tariff, "نوع الصنف": item.type.slice(0, 60), "GPC": item.gpc.slice(0, 60) });
                 current = STEP_SIGN;
                 this.step(acid, current);
                 await this.toMain(info.documentId);
@@ -1561,4 +1602,4 @@ class Cycle46 {
     }
 }
 
-module.exports = { Cycle46, DEFAULTS, LOCATIONS, tokenStatus };
+module.exports = { Cycle46, DEFAULTS, LOCATIONS, AIR_LOCATIONS, tokenStatus };

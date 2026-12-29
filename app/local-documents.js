@@ -14,7 +14,7 @@ const PDF = 3;
 const ITEMS_FILE = { match: /^INV_.*\.xlsx$/i, type: "INV", mime: "MicrosoftExcel", label: "فاتورة الـ Excel (الأصناف)" };
 const DOCUMENTS = [
     { match: /^INV_.*\.pdf$/i, type: "INV", stored: 64, label: "الفاتورة" },
-    { match: /^BLC_.*\.pdf$/i, type: "BLC", stored: 63, label: "البوليصة" },
+    { match: /^(BLC|AWB)_.*\.pdf$/i, type: "BLC", airType: "AWBC", stored: 63, label: "البوليصة" },
 ];
 
 class LocalDocumentsError extends Error {
@@ -38,7 +38,7 @@ class LocalDocuments {
 
     async call(route, options) {
         let response;
-        try { response = await fetch(GATEWAY + route, { method: "POST", signal: AbortSignal.timeout(60000), ...options }); }
+        try { response = await fetch(GATEWAY + route, { method: "POST", signal: AbortSignal.timeout(150000), ...options }); }
         catch (e) { throw new LocalDocumentsError("سيرفر Local مش بيرد (192.168.2.100). اتأكد إنك على شبكة الشغل", [e.message]); }
         const text = await response.text();
         if (!response.ok) throw new LocalDocumentsError("سيرفر Local رفض الطلب (HTTP " + response.status + ")", [text.slice(0, 300)]);
@@ -79,7 +79,7 @@ class LocalDocuments {
         const dir = path.join(docsRoot, acid);
         const data = JSON.parse(fs.readFileSync(path.join(dir, "data.json"), "utf8"));
         const names = fs.readdirSync(dir);
-        const files = [ITEMS_FILE, ...DOCUMENTS].map(d => ({ ...d, name: names.find(n => d.match.test(n)) }));
+        const files = [ITEMS_FILE, ...DOCUMENTS].map(d => ({ ...d, name: names.find(n => d.match.test(n)), type: data.transport === "air" && d.airType || d.type }));
         const missing = files.filter(d => !d.name);
         if (missing.length) throw new LocalDocumentsError("ناقص في فولدر المستندات: " + missing.map(d => d.label).join(" و"));
         const sender = this.senderId(data);

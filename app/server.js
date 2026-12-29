@@ -16,7 +16,7 @@ const { CargoXSender } = require("./cargox");
 const { protect, unprotect } = require("./secrets");
 const { summary: historySummary } = require("./history");
 const { setTeach, isTeach, ROOT: guidesRoot } = require("./teach");
-const { Cycle46, DEFAULTS: C46_DEFAULTS, LOCATIONS: C46_LOCATIONS, tokenStatus } = require("./cycle46");
+const { Cycle46, DEFAULTS: C46_DEFAULTS, LOCATIONS: C46_LOCATIONS, AIR_LOCATIONS: C46_AIR_LOCATIONS, tokenStatus } = require("./cycle46");
 
 const PORT = Number(process.env.PORT || 4780);
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8").replace(/^\uFEFF/, ""));
@@ -162,7 +162,7 @@ function publicData() {
     return { ...d, exporterId: ex ? exporterKey(ex) : d.exporterId, orgId: session.org ? session.org.id : d.orgId };
 }
 function c46Settings() {
-    const saved = readAll().c46 || {};
+    const saved = readAll()[envKey("c46")] || {};
     return { ...C46_DEFAULTS, ...saved, determinants: C46_DEFAULTS.determinants.map((d, i) => (saved.determinants || [])[i] || d) };
 }
 function saveDocumentIds(found) {
@@ -301,7 +301,7 @@ const cargox = new CargoXSender(
 let c46Answer = null;
 let c46Running = "";
 const cycle46 = new Cycle46(sandboxSession, line => emit("log", line), data => {
-    if (data.state === "labels" && Array.isArray(data.labels) && data.labels.some(Boolean)) saveGlobal({ c46: { ...c46Settings(), labels: data.labels } });
+    if (data.state === "labels" && Array.isArray(data.labels) && data.labels.some(Boolean)) saveGlobal({ [envKey("c46")]: { ...c46Settings(), labels: data.labels } });
     emit("c46", data);
 }, (acid, kind, payload) => new Promise((resolve, reject) => {
     const waiting = { kind, resolve, reject, event: { acid, state: "need", kind, ...payload } };
@@ -781,14 +781,15 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { ok: true });
     }
     if (req.method === "GET" && req.url === "/api/46-settings") {
-        return send(res, 200, { settings: c46Settings(), locations: C46_LOCATIONS });
+        return send(res, 200, { settings: c46Settings(), locations: C46_LOCATIONS, airLocations: C46_AIR_LOCATIONS });
     }
     if (req.method === "POST" && req.url === "/api/46-settings") {
         const body = await readJson(req);
         const location = String(body.location || "").replace(/\D/g, "");
         if (!location) return send(res, 400, { error: "اختار موقع التسليم" });
-        const settings = { ...c46Settings(), location, locationSearch: String(body.locationSearch || "الاسكندرية").trim() || "الاسكندرية", itemType: String(body.itemType || "").replace(/[^0-9]/g, "") || C46_DEFAULTS.itemType, gpc: String(body.gpc || "").replace(/[^0-9]/g, "") || C46_DEFAULTS.gpc, determinants: C46_DEFAULTS.determinants.map((d, i) => ((body.determinants || [])[i] === "نعم" ? "نعم" : "لا")) };
-        saveGlobal({ c46: settings });
+        const locationAir = String(body.locationAir || "").replace(/\D/g, "") || C46_DEFAULTS.locationAir;
+        const settings = { ...c46Settings(), location, locationAir, locationSearch: String(body.locationSearch || "الاسكندرية").trim() || "الاسكندرية", itemType: String(body.itemType || "").replace(/[^0-9]/g, "") || C46_DEFAULTS.itemType, gpc: String(body.gpc || "").replace(/[^0-9]/g, "") || C46_DEFAULTS.gpc, determinants: C46_DEFAULTS.determinants.map((d, i) => ((body.determinants || [])[i] === "نعم" ? "نعم" : "لا")) };
+        saveGlobal({ [envKey("c46")]: settings });
         return send(res, 200, { ok: true, settings });
     }
     if (req.method === "GET" && req.url === "/api/46-token") {

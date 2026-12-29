@@ -768,7 +768,7 @@ html[data-env="local"] .envbadge{color:#fff;background:#ea580c;box-shadow:0 2px 
 html[data-env="local"] .envrow{background:#fff7ed;border:2px dashed #f97316;color:#7c2d12}
 html[data-env="local"] .envrow .switch input+i{background:#f97316}
 html[data-env] header.top{position:sticky}
-html[data-env="local"] .sandboxonly{display:none!important}
+html[data-env="local"] .sandboxonly,html[data-env="sandbox"] .localonly{display:none!important}
 </style>
 </head>
 <body>
@@ -821,7 +821,7 @@ html[data-env="local"] .sandboxonly{display:none!important}
           <span class="envbadge" aria-hidden="true">SANDBOX</span>
         </label>
         <div class="field"><label for="user">اسم المستخدم</label>
-          <div class="userbar"><div class="acidwrap"><input class="input" id="user" type="text" value="ARABWORLD" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="userMenu"><div class="acidmenu usermenu" id="userMenu" role="listbox" hidden></div></div><button class="btn" id="login">دخول</button></div>
+          <div class="userbar"><div class="acidwrap"><input class="input" id="user" type="text" value="" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="userMenu"><div class="acidmenu usermenu" id="userMenu" role="listbox" hidden></div></div><button class="btn" id="login">دخول</button></div>
         </div>
       </div>
       <div id="account" style="display:none">
@@ -963,6 +963,7 @@ html[data-env="local"] .sandboxonly{display:none!important}
     <div class="panel-b">
       <div class="dets">
         <div class="field"><label for="c46Location">موقع تسليم البضاعة</label><select class="sel" id="c46Location"></select></div>
+        <div class="field localonly"><label for="c46LocationAir">موقع تسليم البضاعة (جوي)</label><select class="sel" id="c46LocationAir"></select></div>
         <div class="field"><label for="c46LocSearch">اسم البحث عن الموقع</label><input class="input" id="c46LocSearch" value="الاسكندرية"></div>
         <div class="field"><label for="c46Type">كود نوع الصنف</label><input class="input mono" id="c46Type" inputmode="numeric" placeholder="43924"></div>
         <div class="field"><label for="c46Gpc">كود GPC</label><input class="input mono" id="c46Gpc" inputmode="numeric" placeholder="10000624"></div>
@@ -2276,6 +2277,8 @@ async function load46Settings() {
   c46Settings = j.settings;
   $("c46Location").innerHTML = j.locations.map(l => '<option value="' + l[0] + '">' + l[0] + " · " + l[1] + "</option>").join("");
   $("c46Location").value = j.settings.location;
+  $("c46LocationAir").innerHTML = j.airLocations.map(l => '<option value="' + l[0] + '">' + l[0] + " · " + l[1] + "</option>").join("");
+  $("c46LocationAir").value = j.settings.locationAir;
   $("c46LocSearch").value = j.settings.locationSearch || "الاسكندرية";
   $("c46Type").value = j.settings.itemType || "";
   $("c46Gpc").value = j.settings.gpc || "";
@@ -2299,7 +2302,7 @@ async function save46Labels(labels) {
 }
 
 $("c46Save").onclick = async () => {
-  const body = { location: $("c46Location").value, locationSearch: $("c46LocSearch").value, itemType: $("c46Type").value, gpc: $("c46Gpc").value, determinants: [...$("c46Dets").querySelectorAll("select")].map(s => s.value), labels: (c46Settings || {}).labels || [] };
+  const body = { location: $("c46Location").value, locationAir: $("c46LocationAir").value, locationSearch: $("c46LocSearch").value, itemType: $("c46Type").value, gpc: $("c46Gpc").value, determinants: [...$("c46Dets").querySelectorAll("select")].map(s => s.value), labels: (c46Settings || {}).labels || [] };
   const r = await fetch("/api/46-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { toast(j.error || "مقدرتش أحفظ", false); return; }
@@ -2763,6 +2766,8 @@ async function switchEnv(next) {
     cxChips = [];
     renderChips();
     loadDocsAcids();
+    c46Settings = null;
+    load46Settings();
   } else toast(j.error, false);
   renderEnv();
   if (location.hash === "#ucr") showView();

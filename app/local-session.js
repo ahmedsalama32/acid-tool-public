@@ -7,9 +7,15 @@ const PORTAL = "https://nafeza.local";
 const EFORM = "http://192.168.2.100/Ajax/MainForm.aspx";
 const ESERVICES_LOGIN = "http://192.168.2.100/Ajax/OpenIDConnectLogin.aspx";
 const LOGIN_WAIT_MS = 40000;
+const CAPTCHA_WAIT_MS = 5 * 60 * 1000;
+const CAPTCHA = "script[src*=recaptcha], iframe[src*=recaptcha], .g-recaptcha";
 const localRoot = path.dirname(profileDir);
 const localProfile = path.join(localRoot, "local-profile");
-const PORT_BY_COUNTRY = { FR: "FRLEH", CN: "CNALC" };
+const PORT_NAMES = { FRLEH: "Le Havre", FRCDG: "Paris Charles de Gaulle", CNPVG: "Shanghai Pudong" };
+const SHIPPING = {
+    sea: { type: "SEA", destination: "EGALY", origins: { FR: "FRLEH", CN: "CNALC" } },
+    air: { type: "AIR", destination: "EGCAI", origins: { FR: "FRCDG", CN: "CNPVG" } },
+};
 const DEFAULT_EXPORTERS = [{ name: "AUTOMOBILES PEUGEOT", network_id: "89a712ea-740f-4678-a369-2bcd2fec4e1f", country: "فرنسا", country_code: "FR", reg_number: "55214450301271", vat_number: "FR23552144503", branch: "" }];
 const PASSWORD_BOX = "input[type=password]:visible";
 
@@ -65,7 +71,9 @@ class LocalSession extends AcidSession {
 
     async loginFailed(page, place) {
         const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 300)).catch(() => "");
-        return new ToolError("session", "الدخول على " + place + " فشل: راجع اليوزر والباسورد بتوع Local", [page.url().split("?")[0], text]);
+        const error = new ToolError("session", place + " رفضت دخول " + String(this.user).toUpperCase() + ". اتأكد من اليوزر والباسورد بتوع Local", [page.url().split("?")[0], text]);
+        error.refused = true;
+        return error;
     }
 
     portalApi(route, body) {
@@ -155,11 +163,12 @@ class LocalSession extends AcidSession {
         return DEFAULT_EXPORTERS;
     }
 
-    async openCommercial(page) {
-        await this.go(PORTAL + "/ar/aci/commercial?shipmmentType=SEA", 0, page);
+    async openCommercial(page, shipping = SHIPPING.sea) {
+        const address = PORTAL + "/ar/aci/commercial?shipmmentType=" + shipping.type;
+        await this.go(address, 0, page);
         if (page === this.portalPage && /\/login/.test(page.url())) {
             await this.portalReady();
-            await this.go(PORTAL + "/ar/aci/commercial?shipmmentType=SEA", 0, page);
+            await this.go(address, 0, page);
         }
         const ready = await page.waitForFunction(() => [...document.querySelectorAll("*")].some(e => e.__vue__ && e.__vue__.$refs && e.__vue__.$refs.recaptchaRef && e.__vue__.$axios), null, { timeout: 40000 }).then(() => true, () => false);
         if (!ready) throw new ToolError("api", "صفحة طلب ACI على Local مافتحتش", [page.url()]);
@@ -198,9 +207,9 @@ class LocalSession extends AcidSession {
 
     async exporterGuard() { }
 
-    async lookupExporter(exporter) {
+    async lookupExporter(exporter, shipping) {
         const number = exporter.vat_number || exporter.reg_number;
-        const request = { number, number_type: exporter.vat_number ? "vat_number" : "reg_number", country_code: exporter.country_code, shipment_type: "SEA", organization_id: String(this.org.id) };
+        const request = { number, number_type: exporter.vat_number ? "vat_number" : "reg_number", country_code: exporter.country_code, shipment_type: shipping.type, organization_id: String(this.org.id) };
         const json = await this.portalPage.evaluate(async request => {
             const vm = [...document.querySelectorAll("*")].map(e => e.__vue__).find(v => v && v.$refs && v.$refs.recaptchaRef && v.$axios);
             const verifyCode = await vm.$refs.recaptchaRef.executeRecaptcha("exporterDetails");
@@ -212,8 +221,8 @@ class LocalSession extends AcidSession {
         return { request, match };
     }
 
-    async originPort(country) {
-        if (PORT_BY_COUNTRY[country]) return PORT_BY_COUNTRY[country];
+    async originPort(country, shipping) {
+        if (shipping.origins[country]) return shipping.origins[country];
         const code = await this.portalPage.evaluate(async country => {
             const vm = [...document.querySelectorAll("*")].map(e => e.__vue__).find(v => v && v.$axios && v.$createAPIUrl);
             const r = await vm.$axios.$get(vm.$createAPIUrl("shipment-tracking/ports-list?q=" + country + "&page=1", "ar")).catch(() => null);
@@ -231,22 +240,25 @@ class LocalSession extends AcidSession {
     async createPreliminaryNow(exporter) {
         if (!this.org) await this.getUserInfo();
         const plan = normalizePlan(this.plan);
-        if (plan.transport === "air") throw new ToolError("setup", "Local شغّال بحري بس دلوقتي. غيّر النقل من بيانات ACID");
-        const docsBody = JSON.parse(createBody(exporter, this.org, this.account, "sea", plan.shipDate));
+        const shipping = SHIPPING[plan.transport];
+        const docsBody = JSON.parse(createBody(exporter, this.org, this.account, plan.transport, plan.shipDate));
         const invoice = docsBody.foreign_organizations[0].invoices[0];
-        await this.openCommercial(this.portalPage);
-        const { request, match } = await this.lookupExporter(exporter);
+        await this.openCommercial(this.portalPage, shipping);
+        const { request, match } = await this.lookupExporter(exporter, shipping);
         const phone = match.phone || "+33139000000";
+        const originPort = await this.originPort(request.country_code, shipping);
+        invoice.shipment_port_code = originPort;
+        invoice.shipment_port = { name: PORT_NAMES[originPort] || originPort };
         const body = {
-            shipment_type: "SEA",
+            shipment_type: shipping.type,
             customs_submission_type_code: "1",
-            destination_port: "EGALY",
+            destination_port: shipping.destination,
             estimated_departure_time: docsBody.estimated_departure_time,
             estimated_arrival_time: docsBody.estimated_arrival_time,
             importer_info: { organization_id: String(this.org.id), company_phone: this.org.phone || "034284475", company_fax: "", company_website_url: this.org.website, city_code: this.org.city_code || null },
             exporter_invoice_list: [{
                 exporter_info: { number: request.number, number_type: request.number_type, country_code: request.country_code, exporter_type: "5", company_phone: phone, contact_name: "test", national_id: "AB1234567", contact_email: "test@example.com", contact_phone: phone, reference_id: match.id },
-                invoices: [{ purchase_order: "", purchase_order_date: "", incoterm_type_code: "1", invoice_number: invoice.invoice_number, invoice_date: invoice.invoice_date, invoice_type: "2", origin_port_code: await this.originPort(request.country_code), destination_port: "EGALY", description: "test goods", bank_info: { id: "", name: "", swift_code: "" } }],
+                invoices: [{ purchase_order: "", purchase_order_date: "", incoterm_type_code: "1", invoice_number: invoice.invoice_number, invoice_date: invoice.invoice_date, invoice_type: "2", origin_port_code: originPort, destination_port: shipping.destination, description: "test goods", bank_info: { id: "", name: "", swift_code: "" } }],
             }],
         };
         const r = await this.portalApi("aci/create", body);
@@ -270,30 +282,75 @@ class LocalSession extends AcidSession {
         const inside = () => page.evaluate(() => /خروج/.test(document.body.innerText) && !document.querySelector("input[type=password]")).catch(() => false);
         await this.go(EFORM, 0, page);
         if (await inside()) return;
-        if (!this.legalId) this.legalId = await this.nationalId();
         await page.context().clearCookies({ domain: "192.168.2.100" });
         await this.go(ESERVICES_LOGIN, 0, page);
         const stamp = () => page.evaluate(() => performance.timeOrigin).catch(() => 0);
         let filled = 0;
         let rejected = false;
+        let captcha = false;
         const done = async () => {
             if (!page.url().includes("/idp/")) return inside();
             const box = page.locator(PASSWORD_BOX).first();
             if (!await box.count()) return false;
+            if (!filled && await page.locator(CAPTCHA).count()) {
+                captcha = true;
+                return true;
+            }
             if (filled) {
                 rejected = await stamp() > filled;
                 return rejected;
             }
-            await page.locator("#signin-form [name=username]").fill(this.legalId);
+            await page.locator("#signin-form [name=username]").fill(String(this.user));
             await box.fill(String(this.pass));
             filled = await stamp();
             await page.locator("#signin-form button").last().click();
-            this.log("eservices Local: تم إدخال الرقم القومي");
+            this.log("eservices Local: تم إدخال المستخدم " + String(this.user).toUpperCase());
             return false;
         };
         if (!await this.waitFor(page, done) || rejected) throw await this.loginFailed(page, "eservices Local");
+        if (captcha) {
+            await this.askForCaptcha(page.url());
+            await page.context().clearCookies({ domain: "192.168.2.100" });
+            await this.go(ESERVICES_LOGIN, 0, page);
+            await this.waitFor(page, async () => !page.url().includes("/idp/") && await inside());
+        }
         await this.go(EFORM, 0, page);
         if (!await inside()) throw await this.loginFailed(page, "eservices Local");
+    }
+
+    // The user ticks the captcha and signs in; only the resulting session is taken back.
+    async askForCaptcha(address) {
+        const browser = await chromium.launch({ headless: false, executablePath: browserPath, args: this.netArgs });
+        try {
+            const context = await browser.newContext({ storageState: await this.context.storageState(), locale: "ar-EG", viewport: null, ignoreHTTPSErrors: true });
+            const page = await context.newPage();
+            let accepted = false;
+            await context.route("http://192.168.2.100/**", route => {
+                accepted = true;
+                return route.abort();
+            });
+            const prefill = async () => {
+                const box = page.locator(PASSWORD_BOX).first();
+                if (!await box.count()) return;
+                await page.locator("#signin-form [name=username]").fill(String(this.user));
+                await box.fill(String(this.pass));
+            };
+            await page.goto(address, { waitUntil: "domcontentloaded" });
+            await prefill();
+            await page.bringToFront();
+            this.log("eservices Local طالبة «أنا لست برنامج روبوت»: علّم عليها في الشباك اللي اتفتح ودوس Sign in");
+            const until = Date.now() + CAPTCHA_WAIT_MS;
+            while (!accepted && this.context && !page.isClosed() && Date.now() < until) await new Promise(resolve => setTimeout(resolve, 300));
+            if (!accepted) {
+                const error = new ToolError("session", "دخول eservices Local ماكملش: شباك «أنا لست برنامج روبوت» اتقفل قبل الدخول");
+                error.refused = true;
+                throw error;
+            }
+            await this.context.addCookies((await context.cookies()).filter(c => c.domain.endsWith("nafeza.local")));
+            this.log("eservices Local: الدخول اتقبل");
+        } finally {
+            await browser.close().catch(() => {});
+        }
     }
 
     // The link opens the request by its own ID, so the title always belongs to this request.
