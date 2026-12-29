@@ -17,6 +17,8 @@ if not defined GIT (
     exit /b 1
 )
 
+rem Use the computer's proxy for GitHub, if the network has one.
+if not defined HTTPS_PROXY for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$u=[Uri]'https://github.com'; $p=[Net.WebRequest]::GetSystemWebProxy().GetProxy($u); if ($p.Host -ne $u.Host) { $p.AbsoluteUri.TrimEnd('/') }"`) do set "HTTPS_PROXY=%%p"
 if exist "%TOOL%\.git" goto run
 if exist "%TOOL%\app\server.js" goto adopt
 echo Downloading the ACID Tool into %TOOL% ...

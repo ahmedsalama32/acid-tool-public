@@ -12,6 +12,8 @@ timeout /t 1 /nobreak >nul
 
 rem Get the latest version before starting (skipped if git or the network is missing).
 if exist "%LOCALAPPDATA%\ACID-Tool\git\cmd\git.exe" set "PATH=%LOCALAPPDATA%\ACID-Tool\git\cmd;%PATH%"
+rem Use the computer's proxy for GitHub, if the network has one.
+if not defined HTTPS_PROXY for /f "usebackq delims=" %%p in (`powershell -NoProfile -Command "$u=[Uri]'https://github.com'; $p=[Net.WebRequest]::GetSystemWebProxy().GetProxy($u); if ($p.Host -ne $u.Host) { $p.AbsoluteUri.TrimEnd('/') }"`) do set "HTTPS_PROXY=%%p"
 if exist "%~dp0.git" (
     where git >nul 2>nul && (
         echo Checking for updates...
