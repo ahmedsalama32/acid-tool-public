@@ -2,7 +2,7 @@
 setlocal
 title ACID Tool
 rem One file to install, update and run the ACID Tool.
-set "REPO_URL=https://github.com/CHANGE-ME/ACID-Tool.git"
+set "REPO_URL=https://github.com/ahmedsalama32/acid-tool-public.git"
 
 rem The tool lives next to this file: this folder if the file is inside the tool, otherwise an ACID-Tool folder beside it.
 if exist "%~dp0app\server.js" (set "TOOL=%~dp0.") else (set "TOOL=%~dp0ACID-Tool")
